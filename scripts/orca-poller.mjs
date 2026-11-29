@@ -296,7 +296,19 @@ export async function pollOnce(config, checkpoint) {
   const stats = computeLatencyStats(nextCheckpoint.latencySamplesMs);
   const consumerId = process.env.ORCA_CONSUMER_ID || 'orca-poller';
   const ackUrl = `${baseUrl}/api/agent/v1/ack`;
+  const processedSet = new Set(checkpoint.processedEventIds);
+  const ackMap = new Map();
   for (const evt of acceptedEvents) {
+    ackMap.set(evt.eventId, evt);
+  }
+  for (const rawEvt of events) {
+    const eventId = typeof rawEvt?.eventId === 'string' ? rawEvt.eventId : '';
+    const eventSequence = Number(rawEvt?.eventSequence);
+    if (eventId && Number.isFinite(eventSequence) && processedSet.has(eventId) && !ackMap.has(eventId)) {
+      ackMap.set(eventId, { eventId, eventSequence });
+    }
+  }
+  for (const evt of ackMap.values()) {
     const ackRes = await fetch(ackUrl, {
       method: 'POST',
       headers: {
