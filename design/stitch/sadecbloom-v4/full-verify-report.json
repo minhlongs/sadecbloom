@@ -1,0 +1,249 @@
+{
+  "verifiedAt": "2026-11-29T08:11:59.469Z",
+  "totalCaptured": 24,
+  "overflows": 0,
+  "brokenImgs": 0,
+  "pageErrors": 0,
+  "results": [
+    {
+      "scope": "PUBLIC",
+      "route": "/",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_home_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/chu-vua",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_chu-vua_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/nha-thau",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_nha-thau_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/cach-hoat-dong",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_cach-hoat-dong_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/bao-gia-mau",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_bao-gia-mau_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/dang-ky-thu-nghiem",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_dang-ky-thu-nghiem_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/kien-thuc",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_kien-thuc_1440x900.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/overview",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_overview_1440x900.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/marketing/overview",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_marketing_overview_1440x900.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/sales/pipeline",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_sales_pipeline_1440x900.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/revenue/overview",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_revenue_overview_1440x900.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/field/today",
+      "viewport": "1440x900",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_field_today_1440x900.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_home_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/chu-vua",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_chu-vua_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/nha-thau",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_nha-thau_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/cach-hoat-dong",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_cach-hoat-dong_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/bao-gia-mau",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_bao-gia-mau_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/dang-ky-thu-nghiem",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_dang-ky-thu-nghiem_390x844.png"
+    },
+    {
+      "scope": "PUBLIC",
+      "route": "/kien-thuc",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/pub_kien-thuc_390x844.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/overview",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_overview_390x844.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/marketing/overview",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_marketing_overview_390x844.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/sales/pipeline",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_sales_pipeline_390x844.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/admin/revenue/overview",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_admin_revenue_overview_390x844.png"
+    },
+    {
+      "scope": "AUTH",
+      "route": "/field/today",
+      "viewport": "390x844",
+      "overflow": false,
+      "brokenImgs": 0,
+      "h1Font": "\"Playfair Display\", Georgia, serif",
+      "pageErrors": [],
+      "file": "design/stitch/sadecbloom-v4/verify-all/auth_field_today_390x844.png"
+    }
+  ]
+}

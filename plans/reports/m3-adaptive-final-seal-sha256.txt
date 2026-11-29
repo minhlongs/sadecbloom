@@ -1,0 +1,10 @@
+cacb983f27c74c74cae2357eebb451ed2abc212a40d6d476daa7151305fd1286  apps/web/index.html
+ec9d996e512bd8c0e72741f35c1c0aa015ed2fcea334cd8990d4c998cee2c12e  apps/web/public/sw.js
+8b064c4886481192a9d3f49d77298231005ab2d055e1a4894f95a09faaccc1ad  apps/web/src/App.tsx
+80e73b718f699926fd2a36973a5c0afdfbdcb00d937ba10592104eb3df4988b2  apps/web/src/design-system/adaptive.tsx
+cef80c996c6e590c4b193c0da3ea4b7baaed5d4a13b502a2ed7906eb4383a253  apps/web/src/design-system/primitives.tsx
+bf79709b393b5181045f252996c92aa7bd66f189fb9ab206fc431c22389acb23  apps/web/src/styles/tokens.css
+714eb139147a0703841e7e9181c419d8e5661b85c90d7545c6ee1b3109045f42  apps/web/src/styles/md3-theme.css
+bc9192a2eeb6fc8bae53e698c7633e9af232c50e6fa1513fd3af1afb1428d23e  apps/web/src/styles/stitch-seller.css
+d20aaf7ffdb102b98417653d3d2f3ed04b10ac73cc48accf85c32d21b4802aa7  design/stitch/sadecbloom-v4/design-coverage-matrix.json
+b31791f1cc9355a02a91b8204d94ffb7f48a1b1d6b43b8456f2a65f4b9534ec0  docs/global-design-law.md

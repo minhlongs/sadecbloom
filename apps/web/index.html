@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="SaDecBloom B2B — Nền tảng chuẩn hóa thông số và báo giá sỉ hoa kiểng Làng hoa Sa Đéc gửi khách qua Zalo." />
+    <meta property="og:title" content="SaDecBloom B2B — Báo giá hoa kiểng chuyên nghiệp" />
+    <meta property="og:description" content="Chuẩn hóa quy cách hoa kiểng Sa Đéc và báo giá sỉ gửi khách qua Zalo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/stitch/sadec-nursery-landscape.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#134E34" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "SaDecBloom B2B",
+            "description": "Nền tảng chuẩn hóa thông số và báo giá sỉ hoa kiểng Làng hoa Sa Đéc gửi khách qua Zalo.",
+            "areaServed": "VN",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Sa Đéc",
+              "addressRegion": "Đồng Tháp",
+              "addressCountry": "VN"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "SaDecBloom B2B",
+            "inLanguage": "vi-VN",
+            "description": "Chuẩn hóa quy cách hoa kiểng Sa Đéc và báo giá sỉ gửi khách qua Zalo."
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>SaDecBloom — Founder Admin OS & Field PWA</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('sb-theme');
+          var mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+          var resolved =
+            mode === 'system'
+              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : mode;
+          document.documentElement.dataset.theme = resolved;
+        } catch (_e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

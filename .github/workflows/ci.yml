@@ -1,0 +1,39 @@
+name: CI Source Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [minhlongs/dugong]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, Test & Design Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundles
+        run: pnpm run build
+
+      - name: Run unit & integration tests
+        run: pnpm test
+
+      - name: Verify 77-route Stitch design coverage
+        run: node scripts/verify-design-coverage.mjs

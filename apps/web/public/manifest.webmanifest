@@ -1,0 +1,9 @@
+{
+  "name": "SaDecBloom Field & Admin OS",
+  "short_name": "SaDecBloom",
+  "start_url": "/field/today",
+  "display": "standalone",
+  "background_color": "#F7FAF7",
+  "theme_color": "#1B5E3A",
+  "lang": "vi"
+}

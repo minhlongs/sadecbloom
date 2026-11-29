@@ -1,0 +1,474 @@
+{
+  "generatedAt": "2026-11-29T08:00:32.386Z",
+  "totalActualRoutes": 77,
+  "approvedImplemented": 77,
+  "missingReferences": 0,
+  "routes": [
+    {
+      "route": "/",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "route": "/chu-vua",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/4f29d573e15145f38e51a9946a6f6c6b"
+    },
+    {
+      "route": "/nha-thau",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/8a17a67841c54e99bff81b71d4fdff8f"
+    },
+    {
+      "route": "/cach-hoat-dong",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/d17d1e3a5221482a94abd50d8a9dae3b"
+    },
+    {
+      "route": "/bao-gia-mau",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/d17d1e3a5221482a94abd50d8a9dae3b"
+    },
+    {
+      "route": "/dang-ky-thu-nghiem",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/kien-thuc",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/kien-thuc/:slug",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/ve-chung-toi",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/lien-he",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/bao-mat",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/dieu-khoan",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/90e475fb74d34731ae9a5ab5ff1494d3"
+    },
+    {
+      "route": "/login",
+      "batch": "Batch 2 - Auth & Shell",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/1c3119b9126f41ad8d38cf6b806e4698"
+    },
+    {
+      "route": "/admin/overview",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/marketing/overview",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/leads",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/campaigns",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/content",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/seo",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/experiments",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/referrals",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/analytics",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/budget",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/marketing/approvals",
+      "batch": "Batch 4 - Marketing OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/a480ae0efe8740e4b92cd7b97a3362fa"
+    },
+    {
+      "route": "/admin/staff",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/leads",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/assignments",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/interviews",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/evidence",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/offers",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/expenses",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/budgets",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/gates",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/approvals",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/activity",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/feedback",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/engineering",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/audit",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/settings",
+      "batch": "Batch 3 - Founder & Admin",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "route": "/admin/sales/overview",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/sales/pipeline",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/sales/opportunities",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/sales/activities",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/sales/follow-ups",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/sales/offers",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customers",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customers/:id",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customer-success/overview",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customer-success/onboarding",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customer-success/support",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customer-success/health",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/customer-success/renewals",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/revenue/overview",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/revenue/ledger",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/revenue/subscriptions",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/revenue/cohorts",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/admin/revenue/forecast",
+      "batch": "Batch 5 - RevOps",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/71e4dbe356ed48dc81d6ecede3dab44d"
+    },
+    {
+      "route": "/field/today",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/field/assignments",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/field/interview/:id",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/field/expenses",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/field/feedback",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/field/sync",
+      "batch": "Batch 6 - Field PWA",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "route": "/q/:token",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/ced1abc3343e4c60b6c14ad11d855d70",
+      "note": "Dynamic synthetic quote viewer"
+    },
+    {
+      "route": "/buyer/compare",
+      "batch": "Batch 1 - Public Website",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/ced1abc3343e4c60b6c14ad11d855d70",
+      "note": "B2B Buyer side-by-side synthetic quote comparison"
+    },
+    {
+      "route": "/seller/home",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/catalog",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/catalog/new",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/catalog/:id",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/quotes",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0df6a498141349209cb348f698519cdf"
+    },
+    {
+      "route": "/seller/quotes/new",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0df6a498141349209cb348f698519cdf"
+    },
+    {
+      "route": "/seller/quotes/:id",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/0df6a498141349209cb348f698519cdf"
+    },
+    {
+      "route": "/seller/settings",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/settings/business",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/settings/payment",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/usage",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    },
+    {
+      "route": "/seller/help",
+      "batch": "SC03 Local Synthetic Seller OS",
+      "status": "STITCH_APPROVED_IMPLEMENTED",
+      "designReferenceId": "projects/12646941030122508676/screens/c80434952f9e42cb9724fe4b739f6540"
+    }
+  ],
+  "updatedAt": "2026-11-29T10:17:47.187Z",
+  "uniqueStitchReferences": 13
+}

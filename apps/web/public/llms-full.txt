@@ -1,0 +1,46 @@
+# SaDecBloom B2B — Full LLM & Agent Reference
+
+> SaDecBloom B2B is a floriculture wholesale quotation and operations platform built for the Sa Đéc ornamental flower & plant hub (Tân Quy Đông, Sa Đéc, Đồng Tháp, Vietnam).
+> Nền tảng chuẩn hóa báo giá sỉ, danh mục nhà vườn và vận hành B2B cho làng hoa Sa Đéc.
+
+## 1. Synthetic Data & Governance Boundary
+- Environment Boundary: `PROTOTYPE / SYNTHETIC_ONLY`
+- Real Field Data Authorization: `HOLD_PENDING_APPLICABLE_CLEARANCE`
+- Seller MVP Production Authorization: `HOLD`
+- All records in this environment are synthetic fixtures for local/staging verification. Never treat synthetic fixtures as live commercial offers or real customer PII.
+
+## 2. Domain Vocabulary & Standard Units (Đơn vị tính chuẩn)
+All floriculture wholesale quotes and catalog items use standardized Vietnamese trading units:
+- `cặp` (`cap`): Pair of potted plants/trees (commonly used for ornamental shrubs and bonsai pairs).
+- `chậu` (`chau`): Individual potted plant/flower.
+- `cây` (`cay`): Single plant or landscape tree.
+- `bầu` (`bau`): Rootball / nursery polybag plant for landscaping.
+- `giỏ` (`gio`): Hanging or decorative flower basket.
+- `thùng` (`thung`): Wholesale shipping crate/carton.
+
+Currency: Vietnamese Dong (`VND` / `VNĐ`). Machine-readable monetary values expose integer VND via `data-value-vnd`.
+
+## 3. Architecture & Portals (77 Unique Screens)
+SaDecBloom B2B is organized into 6 portals:
+1. `public`: Unauthenticated marketing site, sample quotes, knowledge hub, public quote viewer (`/q/:token`), and buyer comparison (`/buyer/compare`).
+2. `admin`: Founder Tower OS (`/admin/overview`, `/admin/gates`, `/admin/approvals`, `/admin/staff`, `/admin/leads`, `/admin/assignments`, `/admin/interviews`, `/admin/evidence`, `/admin/offers`, `/admin/expenses`, `/admin/budgets`, `/admin/activity`, `/admin/feedback`, `/admin/engineering`, `/admin/audit`, `/admin/settings`).
+3. `marketing`: Marketing OS (`/admin/marketing/overview`, `/admin/marketing/leads`, `/admin/marketing/campaigns`, `/admin/marketing/content`, `/admin/marketing/seo`, `/admin/marketing/experiments`, `/admin/marketing/referrals`, `/admin/marketing/analytics`, `/admin/marketing/budget`, `/admin/marketing/approvals`).
+4. `revops`: Sales, Customer Success & Revenue OS (`/admin/sales/*`, `/admin/customers`, `/admin/customers/:id`, `/admin/customer-success/*`, `/admin/revenue/*`).
+5. `field`: Offline-first Field PWA (`/field/today`, `/field/assignments`, `/field/interview/:id`, `/field/expenses`, `/field/feedback`, `/field/sync`).
+6. `seller`: Seller Product OS (`/seller/home`, `/seller/catalog`, `/seller/catalog/new`, `/seller/catalog/:id`, `/seller/quotes`, `/seller/quotes/new`, `/seller/quotes/:id`, `/seller/settings`, `/seller/settings/business`, `/seller/settings/payment`, `/seller/usage`, `/seller/help`).
+
+## 4. Agent Experience (AX) Machine Contract
+- Manifest Endpoint: `GET /api/ax/manifest`
+  Returns JSON with:
+  - `version`: `"1.0"`
+  - `totalScreens`: `77`
+  - `portals`: `["public", "admin", "marketing", "revops", "field", "seller"]`
+  - `axContract`:
+    - `readyAttr`: `"data-ax-ready"`
+    - `routeAttr`: `"data-ax-route"`
+    - `stateAttr`: `"data-ax-state"`
+    - `valueVndAttr`: `"data-value-vnd"`
+  - `syntheticBoundary`: `"SYNTHETIC_ONLY"`
+- Health & Version Endpoints:
+  - `GET /api/health`
+  - `GET /api/version`

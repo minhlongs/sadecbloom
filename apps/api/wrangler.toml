@@ -1,0 +1,10 @@
+# Local Cloudflare Workers / D1 binding reference (NO remote provisioning)
+name = "sadecbloom-admin-api-local"
+main = "src/app.ts"
+compatibility_date = "2026-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sadecbloom-admin-local"
+database_id = "local-only-not-provisioned"
+migrations_dir = "../../db/migrations"

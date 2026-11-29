@@ -1,0 +1,31 @@
+{
+  "name": "sadecbloom-admin-os",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "stop": "node scripts/stop.mjs",
+    "dev:api": "pnpm --filter @sadecbloom/api dev",
+    "dev:web": "pnpm --filter @sadecbloom/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate": "pnpm --filter @sadecbloom/api db:migrate",
+    "db:seed": "pnpm --filter @sadecbloom/api db:seed",
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:restore": "node scripts/restore-db.mjs",
+    "perf": "node scripts/perf-benchmark.mjs",
+    "evidence": "node scripts/generate-evidence.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.52.0",
+    "tsx": "4.19.3",
+    "typescript": "5.8.3",
+    "vitest": "3.1.2"
+  }
+}

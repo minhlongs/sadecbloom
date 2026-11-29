@@ -1,0 +1,576 @@
+{
+  "generatedAt": "2026-11-29T08:25:29.642Z",
+  "totalRouteDefinitionsInAppTsx": 63,
+  "uniqueRoutes": 63,
+  "duplicateOrNestedCount": 0,
+  "deltaExplanation": "Earlier Explore inventory grouped 8 shared-component RevOps/Sales/Field alias paths (e.g. /admin/sales/overview, /admin/sales/opportunities, /admin/revenue/ledger, /admin/revenue/subscriptions, /admin/revenue/forecast, /admin/customer-success/overview, /field/assignments, plus /kien-thuc/:slug or /admin/customers/:id) differently; zero unauthorized functional routes were added.",
+  "inventory": [
+    {
+      "index": 1,
+      "route": "/",
+      "resolvedUrl": "/",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 2,
+      "route": "/chu-vua",
+      "resolvedUrl": "/chu-vua",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "4f29d573e15145f38e51a9946a6f6c6b"
+    },
+    {
+      "index": 3,
+      "route": "/nha-thau",
+      "resolvedUrl": "/nha-thau",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "8a17a67841c54e99bff81b71d4fdff8f"
+    },
+    {
+      "index": 4,
+      "route": "/cach-hoat-dong",
+      "resolvedUrl": "/cach-hoat-dong",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "d17d1e3a5221482a94abd50d8a9dae3b"
+    },
+    {
+      "index": 5,
+      "route": "/bao-gia-mau",
+      "resolvedUrl": "/bao-gia-mau",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "d17d1e3a5221482a94abd50d8a9dae3b"
+    },
+    {
+      "index": 6,
+      "route": "/dang-ky-thu-nghiem",
+      "resolvedUrl": "/dang-ky-thu-nghiem",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 7,
+      "route": "/kien-thuc",
+      "resolvedUrl": "/kien-thuc",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 8,
+      "route": "/kien-thuc/:slug",
+      "resolvedUrl": "/kien-thuc/cach-lap-bao-gia-si-hoa-kieng-chuyen-nghiep",
+      "group": "A. Public Website",
+      "isDynamic": true,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 9,
+      "route": "/ve-chung-toi",
+      "resolvedUrl": "/ve-chung-toi",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 10,
+      "route": "/lien-he",
+      "resolvedUrl": "/lien-he",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 11,
+      "route": "/bao-mat",
+      "resolvedUrl": "/bao-mat",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 12,
+      "route": "/dieu-khoan",
+      "resolvedUrl": "/dieu-khoan",
+      "group": "A. Public Website",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "97f3ac3f86054167824b67656e1cbf15"
+    },
+    {
+      "index": 13,
+      "route": "/login",
+      "resolvedUrl": "/login",
+      "group": "B. Authentication",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 14,
+      "route": "/admin/overview",
+      "resolvedUrl": "/admin/overview",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 15,
+      "route": "/admin/marketing/overview",
+      "resolvedUrl": "/admin/marketing/overview",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 16,
+      "route": "/admin/marketing/leads",
+      "resolvedUrl": "/admin/marketing/leads",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 17,
+      "route": "/admin/marketing/campaigns",
+      "resolvedUrl": "/admin/marketing/campaigns",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 18,
+      "route": "/admin/marketing/content",
+      "resolvedUrl": "/admin/marketing/content",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 19,
+      "route": "/admin/marketing/seo",
+      "resolvedUrl": "/admin/marketing/seo",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 20,
+      "route": "/admin/marketing/experiments",
+      "resolvedUrl": "/admin/marketing/experiments",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 21,
+      "route": "/admin/marketing/referrals",
+      "resolvedUrl": "/admin/marketing/referrals",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 22,
+      "route": "/admin/marketing/analytics",
+      "resolvedUrl": "/admin/marketing/analytics",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 23,
+      "route": "/admin/marketing/budget",
+      "resolvedUrl": "/admin/marketing/budget",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 24,
+      "route": "/admin/marketing/approvals",
+      "resolvedUrl": "/admin/marketing/approvals",
+      "group": "D. Marketing OS",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 25,
+      "route": "/admin/staff",
+      "resolvedUrl": "/admin/staff",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 26,
+      "route": "/admin/leads",
+      "resolvedUrl": "/admin/leads",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 27,
+      "route": "/admin/assignments",
+      "resolvedUrl": "/admin/assignments",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 28,
+      "route": "/admin/interviews",
+      "resolvedUrl": "/admin/interviews",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 29,
+      "route": "/admin/evidence",
+      "resolvedUrl": "/admin/evidence",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 30,
+      "route": "/admin/offers",
+      "resolvedUrl": "/admin/offers",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 31,
+      "route": "/admin/expenses",
+      "resolvedUrl": "/admin/expenses",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 32,
+      "route": "/admin/budgets",
+      "resolvedUrl": "/admin/budgets",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 33,
+      "route": "/admin/gates",
+      "resolvedUrl": "/admin/gates",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 34,
+      "route": "/admin/approvals",
+      "resolvedUrl": "/admin/approvals",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 35,
+      "route": "/admin/activity",
+      "resolvedUrl": "/admin/activity",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 36,
+      "route": "/admin/feedback",
+      "resolvedUrl": "/admin/feedback",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 37,
+      "route": "/admin/engineering",
+      "resolvedUrl": "/admin/engineering",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 38,
+      "route": "/admin/audit",
+      "resolvedUrl": "/admin/audit",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 39,
+      "route": "/admin/settings",
+      "resolvedUrl": "/admin/settings",
+      "group": "C. Founder & Admin Workspace",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 40,
+      "route": "/admin/sales/overview",
+      "resolvedUrl": "/admin/sales/overview",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 41,
+      "route": "/admin/sales/pipeline",
+      "resolvedUrl": "/admin/sales/pipeline",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 42,
+      "route": "/admin/sales/opportunities",
+      "resolvedUrl": "/admin/sales/opportunities",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 43,
+      "route": "/admin/sales/activities",
+      "resolvedUrl": "/admin/sales/activities",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 44,
+      "route": "/admin/sales/follow-ups",
+      "resolvedUrl": "/admin/sales/follow-ups",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 45,
+      "route": "/admin/sales/offers",
+      "resolvedUrl": "/admin/sales/offers",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 46,
+      "route": "/admin/customers",
+      "resolvedUrl": "/admin/customers",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 47,
+      "route": "/admin/customers/:id",
+      "resolvedUrl": "/admin/customers/demo-1",
+      "group": "E. RevOps",
+      "isDynamic": true,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 48,
+      "route": "/admin/customer-success/overview",
+      "resolvedUrl": "/admin/customer-success/overview",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 49,
+      "route": "/admin/customer-success/onboarding",
+      "resolvedUrl": "/admin/customer-success/onboarding",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 50,
+      "route": "/admin/customer-success/support",
+      "resolvedUrl": "/admin/customer-success/support",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 51,
+      "route": "/admin/customer-success/health",
+      "resolvedUrl": "/admin/customer-success/health",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 52,
+      "route": "/admin/customer-success/renewals",
+      "resolvedUrl": "/admin/customer-success/renewals",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 53,
+      "route": "/admin/revenue/overview",
+      "resolvedUrl": "/admin/revenue/overview",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 54,
+      "route": "/admin/revenue/ledger",
+      "resolvedUrl": "/admin/revenue/ledger",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 55,
+      "route": "/admin/revenue/subscriptions",
+      "resolvedUrl": "/admin/revenue/subscriptions",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 56,
+      "route": "/admin/revenue/cohorts",
+      "resolvedUrl": "/admin/revenue/cohorts",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 57,
+      "route": "/admin/revenue/forecast",
+      "resolvedUrl": "/admin/revenue/forecast",
+      "group": "E. RevOps",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "713d9798946a42bfac060e3e5df2fe20"
+    },
+    {
+      "index": 58,
+      "route": "/field/today",
+      "resolvedUrl": "/field/today",
+      "group": "F. Field PWA",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "index": 59,
+      "route": "/field/assignments",
+      "resolvedUrl": "/field/assignments",
+      "group": "F. Field PWA",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "index": 60,
+      "route": "/field/interview/:id",
+      "resolvedUrl": "/field/interview/demo-1",
+      "group": "F. Field PWA",
+      "isDynamic": true,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "index": 61,
+      "route": "/field/expenses",
+      "resolvedUrl": "/field/expenses",
+      "group": "F. Field PWA",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "index": 62,
+      "route": "/field/feedback",
+      "resolvedUrl": "/field/feedback",
+      "group": "F. Field PWA",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    },
+    {
+      "index": 63,
+      "route": "/field/sync",
+      "resolvedUrl": "/field/sync",
+      "group": "F. Field PWA",
+      "isDynamic": false,
+      "isDuplicate": false,
+      "stitchRef": "0af522f1bf464d71b0f67fba251bf910"
+    }
+  ]
+}
