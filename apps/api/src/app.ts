@@ -1,3 +1,57 @@
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeJson(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalizeJson(v)}`).join(',')}}`;
+}
+
+function computeIdempotencyPayloadHash(payload: unknown): string {
+  return crypto.createHash('sha256').update(canonicalizeJson(payload)).digest('hex');
+}
+
+function buildScopedIdempotencyKey(userId: string, method: string, routePath: string, rawKey: string): string {
+  return `${userId}:${method.toUpperCase()}:${routePath}:${rawKey}`;
+}
+
+interface StoredIdempotencyPayload {
+  __idempotencyMeta?: { requestSha256?: string };
+  body?: Record<string, unknown>;
+}
+
+function encodeIdempotencyResponse(body: Record<string, unknown>, requestSha256: string): string {
+  return JSON.stringify({
+    __idempotencyMeta: { requestSha256 },
+    body,
+  });
+}
+
+function decodeIdempotencyResponse(
+  rawJson: string,
+  requestSha256: string
+): { match: true; body: Record<string, unknown> } | { match: false } {
+  const parsed = JSON.parse(rawJson) as StoredIdempotencyPayload;
+  if (parsed && typeof parsed === 'object' && parsed.__idempotencyMeta?.requestSha256) {
+    if (parsed.__idempotencyMeta.requestSha256 !== requestSha256) {
+      return { match: false };
+    }
+    return { match: true, body: parsed.body ?? {} };
+  }
+  return { match: true, body: parsed as Record<string, unknown> };
+}
+
+const ALLOWED_SYSTEM_SETTING_KEYS = new Set<string>([
+  'orca_dispatch_paused',
+  'orca_max_daily_tasks',
+  'field_capture_suspended',
+  'pilot_banner_message',
+]);
+
 import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import crypto from 'node:crypto';
@@ -495,7 +549,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       if (!verified.ok) {
         return c.json({ code: verified.code, error: verified.error }, verified.status);
       }
-      const resolved = resolveAccessUser(db, verified.claims.email);
+      const resolved = resolveAccessUser(db, verified.claims.email ?? '');
       if (!resolved.ok) {
         return c.json({ code: resolved.code, error: resolved.error }, resolved.status);
       }
@@ -1035,14 +1089,28 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     }
     const d = parsed.data;
 
-    // Idempotency check
-    if (d.idempotencyKey) {
+    // Idempotency check (scoped per user + method + path with payload SHA-256 verification)
+    const scopedIdempotencyKey = d.idempotencyKey
+      ? buildScopedIdempotencyKey(user.id, 'POST', '/api/interviews', d.idempotencyKey)
+      : null;
+    const requestPayloadHash = scopedIdempotencyKey ? computeIdempotencyPayloadHash(d) : null;
+    if (scopedIdempotencyKey && requestPayloadHash) {
       const cached = db.get<{ response_status: number; response_body_json: string }>(
         'SELECT response_status, response_body_json FROM idempotency_keys WHERE key = ?',
-        [d.idempotencyKey]
+        [scopedIdempotencyKey]
       );
       if (cached) {
-        return c.json(JSON.parse(cached.response_body_json), cached.response_status as 200 | 201);
+        const decoded = decodeIdempotencyResponse(cached.response_body_json, requestPayloadHash);
+        if (!decoded.match) {
+          return c.json(
+            {
+              error: 'Khóa idempotency đã được sử dụng với dữ liệu khác.',
+              code: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+            },
+            409
+          );
+        }
+        return c.json(decoded.body as Record<string, unknown>, cached.response_status as 200 | 201);
       }
     }
 
@@ -1105,7 +1173,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
           d.nonIdentifyingNotes,
           d.scriptVersion,
           lead.data_classification,
-          d.idempotencyKey ?? null,
+          scopedIdempotencyKey,
         ]
       );
 
@@ -1139,11 +1207,11 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
         }
       }
 
-      if (d.idempotencyKey) {
+      if (scopedIdempotencyKey && requestPayloadHash) {
         db.run(
           `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json)
            VALUES (?, ?, '/api/interviews', 201, ?)`,
-          [d.idempotencyKey, user.id, JSON.stringify(responseBody)]
+          [scopedIdempotencyKey, user.id, encodeIdempotencyResponse(responseBody, requestPayloadHash)]
         );
       }
 
@@ -1377,13 +1445,27 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     if (!parsed.success) return c.json({ error: 'Dữ liệu chi phí không hợp lệ.' }, 400);
     const d = parsed.data;
 
-    if (d.idempotencyKey) {
+    const scopedIdempotencyKey = d.idempotencyKey
+      ? buildScopedIdempotencyKey(user.id, 'POST', '/api/expenses', d.idempotencyKey)
+      : null;
+    const requestPayloadHash = scopedIdempotencyKey ? computeIdempotencyPayloadHash(d) : null;
+    if (scopedIdempotencyKey && requestPayloadHash) {
       const cached = db.get<{ response_status: number; response_body_json: string }>(
         'SELECT response_status, response_body_json FROM idempotency_keys WHERE key = ?',
-        [d.idempotencyKey]
+        [scopedIdempotencyKey]
       );
       if (cached) {
-        return c.json(JSON.parse(cached.response_body_json), cached.response_status as 200 | 201);
+        const decoded = decodeIdempotencyResponse(cached.response_body_json, requestPayloadHash);
+        if (!decoded.match) {
+          return c.json(
+            {
+              error: 'Khóa idempotency đã được sử dụng với dữ liệu khác.',
+              code: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+            },
+            409
+          );
+        }
+        return c.json(decoded.body as Record<string, unknown>, cached.response_status as 200 | 201);
       }
     }
 
@@ -1393,13 +1475,13 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       db.run(
         `INSERT INTO expenses (id, staff_id, assignment_id, tranche_code, category, submitted_vnd, reason, idempotency_key)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [id, user.id, d.assignmentId ?? null, d.trancheCode, d.category, d.submittedVnd, d.reason, d.idempotencyKey ?? null]
+        [id, user.id, d.assignmentId ?? null, d.trancheCode, d.category, d.submittedVnd, d.reason, scopedIdempotencyKey]
       );
-      if (d.idempotencyKey) {
+      if (scopedIdempotencyKey && requestPayloadHash) {
         db.run(
           `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json)
            VALUES (?, ?, '/api/expenses', 201, ?)`,
-          [d.idempotencyKey, user.id, JSON.stringify(body)]
+          [scopedIdempotencyKey, user.id, encodeIdempotencyResponse(body, requestPayloadHash)]
         );
       }
       recordOperationalEvent(db, {
@@ -1867,14 +1949,31 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   app.patch('/api/settings/:key', async (c) => {
     const denied = requireRoles(c, ['FOUNDER']);
     if (denied) return denied;
+    const user = c.get('user');
     const key = c.req.param('key');
+    if (!ALLOWED_SYSTEM_SETTING_KEYS.has(key)) {
+      return c.json({ error: 'Khóa cài đặt không hợp lệ.', code: 'INVALID_SETTING_KEY' }, 400);
+    }
     const body = (await c.req.json().catch(() => null)) as { value?: string } | null;
     if (typeof body?.value !== 'string') return c.json({ error: 'Thiếu value.' }, 400);
+    const previous = db.get<{ value: string }>('SELECT value FROM system_settings WHERE key = ?', [key]);
     db.run(
       `INSERT INTO system_settings (key, value, updated_by) VALUES (?, ?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-      [key, body.value, c.get('user').id]
+      [key, body.value, user.id]
     );
+    recordAudit(db, {
+      actorId: user.id,
+      actorRole: user.role,
+      action: 'SETTING_UPDATED',
+      resourceType: 'SYSTEM_SETTING',
+      resourceId: key,
+      outcome: 'SUCCESS',
+      metadata: {
+        previousValue: previous?.value ?? null,
+        newValue: body.value,
+      },
+    });
     return c.json({ key, value: body.value });
   });
 

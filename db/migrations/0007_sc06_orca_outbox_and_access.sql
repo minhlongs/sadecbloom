@@ -47,3 +47,13 @@ CREATE TABLE IF NOT EXISTS agent_delivery_checkpoints (
   bridge_heartbeat_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+ALTER TABLE users ADD COLUMN email TEXT;
+ALTER TABLE users ADD COLUMN service_token_client_id TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_service_token_client_id
+  ON users (service_token_client_id)
+  WHERE service_token_client_id IS NOT NULL;
+
+ALTER TABLE idempotency_keys ADD COLUMN request_sha256 TEXT;
+

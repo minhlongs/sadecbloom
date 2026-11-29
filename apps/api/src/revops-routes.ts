@@ -91,8 +91,8 @@ function syncSubscriptionEntitlementsToSellerTenant(
   const safeQuota = Math.min(250, Math.max(0, aiQuotaLimit ?? 100));
   const isAiActive = status === 'ACTIVE' || status === 'TRIAL' || status === 'RENEWAL_DUE';
   const effectiveAiQuota = isAiActive ? safeQuota : 0;
-  const planTier = safeQuota >= 250 ? 'SELLER_PRO' : 'STARTER';
-  const tenantStatus = status === 'CANCELLED' || status === 'EXPIRED' ? 'SUSPENDED_AI_ONLY' : 'ACTIVE';
+  const planTier = safeQuota >= 250 ? 'PRO_SYNTHETIC' : 'STARTER_SYNTHETIC';
+  const tenantStatus = status === 'CANCELLED' || status === 'EXPIRED' ? 'SUSPENDED' : 'ACTIVE';
 
   db.run(
     `UPDATE seller_tenants
@@ -105,7 +105,7 @@ function syncSubscriptionEntitlementsToSellerTenant(
   db.run(
     `UPDATE seller_quota_periods
      SET quota_limit = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-     WHERE tenant_id = ? AND period_month = ?`,
+     WHERE tenant_id = ? AND period_ym = ?`,
     [effectiveAiQuota, tenant.id, currentPeriod]
   );
 

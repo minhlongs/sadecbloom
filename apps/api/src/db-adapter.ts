@@ -1,7 +1,4 @@
-import type { SQLInputValue } from 'node:sqlite';
-import type { LocalSqliteDb } from './db.js';
-
-export type SqlParam = string | number | bigint | Uint8Array | null;
+export type SqlParam = string | number | bigint | Uint8Array | null | undefined;
 
 export interface AsyncRunResult {
   changes: number;
@@ -20,10 +17,21 @@ export interface AsyncDbAdapter {
   batch(statements: readonly AsyncBatchStatement[]): Promise<AsyncRunResult[]>;
 }
 
-export class LocalSqliteAsyncAdapter implements AsyncDbAdapter {
-  private readonly db: LocalSqliteDb;
+export interface SyncSqliteLike {
+  get<T = Record<string, unknown>>(sql: string, params?: never[]): T | undefined;
+  all<T = Record<string, unknown>>(sql: string, params?: never[]): T[];
+  run(sql: string, params?: never[]): { changes: number; lastInsertRowid: number | bigint };
+  transaction<T>(fn: () => T): T;
+}
 
-  constructor(db: LocalSqliteDb) {
+function normalizeSqliteParam(value: SqlParam): string | number | bigint | Uint8Array | null {
+  return value === undefined ? null : value;
+}
+
+export class LocalSqliteAsyncAdapter implements AsyncDbAdapter {
+  private readonly db: SyncSqliteLike;
+
+  constructor(db: SyncSqliteLike) {
     this.db = db;
   }
 
@@ -31,7 +39,8 @@ export class LocalSqliteAsyncAdapter implements AsyncDbAdapter {
     sql: string,
     params: readonly SqlParam[] = []
   ): Promise<T | null> {
-    const row = this.db.get<T>(sql, params as unknown as SQLInputValue[]);
+    const normalized = params.map(normalizeSqliteParam);
+    const row = this.db.get<T>(sql, normalized as never[]);
     return row ?? null;
   }
 
@@ -39,17 +48,19 @@ export class LocalSqliteAsyncAdapter implements AsyncDbAdapter {
     sql: string,
     params: readonly SqlParam[] = []
   ): Promise<T[]> {
-    return this.db.all<T>(sql, params as unknown as SQLInputValue[]);
+    const normalized = params.map(normalizeSqliteParam);
+    return this.db.all<T>(sql, normalized as never[]);
   }
 
   async run(sql: string, params: readonly SqlParam[] = []): Promise<AsyncRunResult> {
-    return this.db.run(sql, params as unknown as SQLInputValue[]);
+    const normalized = params.map(normalizeSqliteParam);
+    return this.db.run(sql, normalized as never[]);
   }
 
   async batch(statements: readonly AsyncBatchStatement[]): Promise<AsyncRunResult[]> {
     return this.db.transaction(() =>
       statements.map((stmt) =>
-        this.db.run(stmt.sql, (stmt.params ?? []) as unknown as SQLInputValue[])
+        this.db.run(stmt.sql, (stmt.params ?? []).map(normalizeSqliteParam) as never[])
       )
     );
   }
@@ -78,6 +89,12 @@ export interface D1DatabaseLike {
   batch<T = unknown>(statements: readonly D1PreparedStatementLike[]): Promise<D1ExecResultLike<T>[]>;
 }
 
+function normalizeD1Param(value: SqlParam): string | number | Uint8Array | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'bigint') return Number(value);
+  return value;
+}
+
 export class D1AsyncAdapter implements AsyncDbAdapter {
   private readonly d1: D1DatabaseLike;
 
@@ -87,7 +104,9 @@ export class D1AsyncAdapter implements AsyncDbAdapter {
 
   private prepareBound(sql: string, params: readonly SqlParam[] = []): D1PreparedStatementLike {
     const stmt = this.d1.prepare(sql);
-    return params.length > 0 ? stmt.bind(...params) : stmt;
+    if (params.length === 0) return stmt;
+    const normalized = params.map(normalizeD1Param);
+    return stmt.bind(...normalized);
   }
 
   async first<T = Record<string, unknown>>(

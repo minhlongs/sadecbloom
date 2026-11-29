@@ -272,6 +272,9 @@ export function registerOrcaOutboxRoutes(
       if (!verified.ok) {
         return c.json({ code: verified.code, error: verified.error }, verified.status);
       }
+      if (!verified.claims.email) {
+        return c.json({ code: 'CF_ACCESS_INVALID', error: 'Missing email claim in Access JWT.' }, 401);
+      }
       const resolved = resolveAccessUser(db, verified.claims.email);
       if (!resolved.ok) {
         return c.json({ code: resolved.code, error: resolved.error }, resolved.status);

@@ -1,0 +1,987 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import { D1AsyncAdapter, type AsyncBatchStatement, type D1DatabaseLike } from './db-adapter.js';
+import {
+  verifyCfAccessJwt,
+  resolveAccessIdentityAsync,
+  type CfAccessConfig,
+  type CfAccessJwk,
+  type CfAccessVerifyHook,
+  type MappedAccessUser,
+} from './cf-access.js';
+
+export interface AssetsFetcher {
+  fetch(request: Request): Promise<Response>;
+}
+
+export interface WorkerEnv {
+  DB: D1DatabaseLike;
+  ASSETS?: AssetsFetcher;
+  GIT_SHA?: string;
+  SADECBLOOM_ENV?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
+  CF_ACCESS_ALLOWED_MACHINE_CLIENT_IDS?: string;
+  ORCA_SERVICE_TOKEN?: string;
+  ORCA_CALLBACK_SECRET?: string;
+  // Optional test-only hooks (never set in production wrangler.toml)
+  CF_ACCESS_JWKS_JSON?: string;
+  __testVerifyJwt?: CfAccessVerifyHook;
+  __testNowSec?: () => number;
+}
+
+type WorkerVariables = {
+  authUser: MappedAccessUser;
+};
+
+const BLOCKED_COMMERCIAL_API_PREFIXES = [
+  '/api/seller',
+  '/api/buyer',
+  '/api/public',
+  '/api/marketing',
+  '/api/revops',
+  '/api/payments',
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/register',
+] as const;
+
+export function isBlockedCommercialApiPath(pathname: string): boolean {
+  return BLOCKED_COMMERCIAL_API_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+export function buildCfAccessConfig(env: WorkerEnv): CfAccessConfig {
+  let jwks: readonly CfAccessJwk[] | undefined;
+  if (env.CF_ACCESS_JWKS_JSON) {
+    try {
+      const parsed = JSON.parse(env.CF_ACCESS_JWKS_JSON) as unknown;
+      if (Array.isArray(parsed)) {
+        jwks = parsed as CfAccessJwk[];
+      }
+    } catch {
+      jwks = undefined;
+    }
+  }
+
+  const allowedMachineClientIds = (env.CF_ACCESS_ALLOWED_MACHINE_CLIENT_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return {
+    teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
+    audience: env.CF_ACCESS_AUD,
+    jwks,
+    allowedMachineClientIds,
+    verifyJwt: env.__testVerifyJwt,
+    nowSec: env.__testNowSec,
+  };
+}
+
+function makeId(prefix: string): string {
+  return `${prefix}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    hex += bytes[i]!.toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+const createLeadSchema = z.object({
+  organizationName: z.string().trim().min(2).max(200),
+  organizationType: z.string().trim().min(2).max(100).default('NURSERY'),
+  businessSide: z.enum(['SELLER', 'BUYER', 'BOTH']).default('SELLER'),
+  publicSourceRef: z.string().trim().min(2).max(300).default('FIELD_DISCOVERY'),
+  geographicArea: z.string().trim().min(2).max(120).default('Sa Dec'),
+  productSegment: z.string().trim().min(2).max(120).default('ORNAMENTAL_PLANTS'),
+  assignedStaffId: z.string().trim().min(1).optional(),
+});
+
+const patchAssignmentStatusSchema = z.object({
+  status: z.enum([
+    'DRAFT',
+    'ASSIGNED',
+    'ACCEPTED',
+    'IN_PROGRESS',
+    'SUBMITTED',
+    'NEEDS_REVISION',
+    'APPROVED',
+    'REJECTED',
+    'CANCELLED',
+  ]),
+  blockerNote: z.string().max(500).optional(),
+});
+
+const createInterviewSchema = z.object({
+  leadId: z.string().trim().min(1),
+  assignmentId: z.string().trim().min(1).optional(),
+  interviewDate: z.string().trim().min(8).max(32),
+  method: z.enum(['IN_PERSON', 'PHONE', 'ZALO_TEXT', 'VIDEO']),
+  durationMinutes: z.number().int().min(0).max(600),
+  completed: z.boolean().default(true),
+  isFollowUp: z.boolean().default(false),
+  respondentRoleCategory: z.string().trim().min(1).max(100),
+  quotesLast7d: z.string().max(64).default('UNKNOWN'),
+  typicalSkusPerQuote: z.string().max(64).default('UNKNOWN'),
+  currentQuoteChannel: z.string().max(64).default('UNKNOWN'),
+  currentSoftwareCategory: z.string().max(64).default('UNKNOWN'),
+  softwareSpendRange: z.string().max(64).default('UNKNOWN'),
+  reportedQuoteDurationMin: z.string().max(64).default('UNKNOWN'),
+  observedQuoteDurationMin: z.string().max(64).default('NOT_OBSERVED'),
+  priceErrorExperience: z.string().max(64).default('UNKNOWN'),
+  quantitySpecError: z.string().max(64).default('UNKNOWN'),
+  commercialImpact: z.string().max(64).default('UNKNOWN'),
+  topThreePain: z.boolean().default(false),
+  wtpCategory: z.enum(['W0', 'W1', 'W2', 'W3']).default('W0'),
+  offerTested: z.enum(['NONE', 'A1', 'B', 'C']).default('NONE'),
+  objectionCategory: z.string().max(100).default('NONE'),
+  nonIdentifyingNotes: z.string().max(2000).default(''),
+  scriptVersion: z.string().max(32).default('v1.0'),
+  idempotencyKey: z.string().trim().min(1).max(128).optional(),
+});
+
+const reviewEvidenceSchema = z.object({
+  status: z.enum(['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'SUPERSEDED']),
+  classification: z
+    .enum([
+      'VERIFIED',
+      'PARTIALLY_VERIFIED',
+      'ESTIMATE',
+      'ASSUMPTION',
+      'FORECAST',
+      'UNVERIFIED',
+      'CONTRADICTED',
+    ])
+    .optional(),
+  reviewOutcome: z.string().trim().max(500).default(''),
+});
+
+const killSwitchSchema = z.object({
+  fieldCaptureSuspended: z.boolean(),
+  suspendedReason: z.string().trim().max(500).default(''),
+});
+
+const agentAckSchema = z.object({
+  consumerId: z.string().trim().min(1).max(120),
+  eventId: z.string().trim().min(1).max(120),
+  eventSequence: z.number().int().min(0).optional(),
+  status: z.enum(['COMPLETED', 'DEAD_LETTER']).default('COMPLETED'),
+});
+
+const agentHeartbeatSchema = z.object({
+  consumerId: z.string().trim().min(1).max(120),
+});
+
+export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: WorkerVariables }> {
+  const app = new Hono<{ Variables: WorkerVariables }>();
+  const db = new D1AsyncAdapter(env.DB);
+  const runtimeEnv = env.SADECBLOOM_ENV ?? 'private_pilot';
+  const gitSha = env.GIT_SHA ?? 'dev-worker';
+  const accessConfig = buildCfAccessConfig(env);
+
+  app.use('*', async (c, next) => {
+    await next();
+    c.header('X-Content-Type-Options', 'nosniff');
+    c.header('X-Frame-Options', 'DENY');
+    c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    c.header('Cache-Control', 'no-store');
+  });
+
+  // Public health & version endpoints
+  app.get('/api/health', (c) =>
+    c.json({
+      status: 'ok',
+      env: runtimeEnv,
+      runtime: 'cloudflare-workers',
+      timestamp: new Date().toISOString(),
+    })
+  );
+
+  app.get('/api/version', (c) =>
+    c.json({
+      service: 'sadecbloom-field-pilot',
+      version: '1.0.0',
+      commitSha: gitSha,
+      env: runtimeEnv,
+      realFieldDataAuthorization: 'HOLD_PENDING_APPLICABLE_CLEARANCE',
+      sellerMvpAuthorization: 'HOLD',
+      productionAuthorization: 'HOLD',
+    })
+  );
+
+  // Fail-closed commercial/seller/public/marketing/revops/payment/login routes
+  app.use('/api/*', async (c, next) => {
+    if (isBlockedCommercialApiPath(c.req.path)) {
+      return c.json(
+        {
+          code: 'HOLD',
+          error: 'Route is locked (HOLD) in Cloudflare Private Field Pilot.',
+        },
+        403
+      );
+    }
+    return next();
+  });
+
+  // Cloudflare Access JWT authentication for all remaining /api/* routes
+  app.use('/api/*', async (c, next) => {
+    const cfJwt = c.req.header('cf-access-jwt-assertion');
+    const verified = await verifyCfAccessJwt(cfJwt, accessConfig);
+    if (!verified.ok) {
+      return c.json({ code: verified.code, error: verified.error }, verified.status);
+    }
+
+    const resolved = await resolveAccessIdentityAsync(db, verified.identity);
+    if (!resolved.ok) {
+      return c.json({ code: resolved.code, error: resolved.error }, resolved.status);
+    }
+
+    c.set('authUser', resolved.user);
+    return next();
+  });
+
+  // Auth identity inspection
+  app.get('/api/auth/me', (c) => {
+    const user = c.get('authUser');
+    return c.json({
+      identityKind: user.identityKind,
+      user,
+    });
+  });
+
+  // Field capture kill-switch status (read)
+  app.get('/api/field/capture-status', async (c) => {
+    try {
+      const row = await db.first<{
+        field_capture_suspended: number;
+        suspended_reason: string;
+        updated_by: string | null;
+        updated_at: string | null;
+      }>(
+        `SELECT field_capture_suspended, suspended_reason, updated_by, updated_at
+         FROM field_pilot_controls
+         WHERE control_key = 'default'
+         LIMIT 1`
+      );
+      if (!row) {
+        return c.json({
+          fieldCaptureSuspended: true,
+          suspendedReason: 'Kill-switch control row missing (fail-closed).',
+          updatedBy: null,
+          updatedAt: null,
+        });
+      }
+      return c.json({
+        fieldCaptureSuspended: row.field_capture_suspended !== 0,
+        suspendedReason: row.suspended_reason,
+        updatedBy: row.updated_by,
+        updatedAt: row.updated_at,
+      });
+    } catch {
+      return c.json({
+        fieldCaptureSuspended: true,
+        suspendedReason: 'Kill-switch status check failed (fail-closed).',
+        updatedBy: null,
+        updatedAt: null,
+      });
+    }
+  });
+
+  // Kill-switch toggle (FOUNDER human only)
+  app.put('/api/admin/field-pilot/kill-switch', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder human identity required.' }, 403);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = killSwitchSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid kill-switch payload.' }, 400);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `INSERT INTO field_pilot_controls (control_key, field_capture_suspended, suspended_reason, updated_by, updated_at)
+       VALUES ('default', ?, ?, ?, ?)
+       ON CONFLICT(control_key) DO UPDATE SET
+         field_capture_suspended = excluded.field_capture_suspended,
+         suspended_reason = excluded.suspended_reason,
+         updated_by = excluded.updated_by,
+         updated_at = excluded.updated_at`,
+      [parsed.data.fieldCaptureSuspended ? 1 : 0, parsed.data.suspendedReason, user.id, nowIso]
+    );
+    return c.json({
+      fieldCaptureSuspended: parsed.data.fieldCaptureSuspended,
+      suspendedReason: parsed.data.suspendedReason,
+      updatedBy: user.id,
+      updatedAt: nowIso,
+    });
+  });
+
+  // Leads (row-isolated for FIELD_AGENT)
+  app.get('/api/leads', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY') {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot access human leads endpoint.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db.all(
+            `SELECT id, lead_code, organization_name, organization_type, business_side,
+                    geographic_area, product_segment, icp_status, assigned_staff_id, stage,
+                    data_classification, created_at, updated_at
+             FROM leads
+             WHERE assigned_staff_id = ?
+             ORDER BY created_at DESC`,
+            [user.id]
+          )
+        : await db.all(
+            `SELECT id, lead_code, organization_name, organization_type, business_side,
+                    geographic_area, product_segment, icp_status, assigned_staff_id, stage,
+                    data_classification, created_at, updated_at
+             FROM leads
+             ORDER BY created_at DESC`
+          );
+    return c.json({ leads: rows });
+  });
+
+  app.post('/api/leads', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to create lead.' }, 403);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = createLeadSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid lead payload.' }, 400);
+    }
+    const id = makeId('lead');
+    const leadCode = `LD-${id.slice(-6).toUpperCase()}`;
+    const assignedStaffId =
+      user.role === 'FIELD_AGENT' ? user.id : (parsed.data.assignedStaffId ?? user.id);
+    const dupKey = `${parsed.data.organizationName.toLowerCase()}::${parsed.data.geographicArea.toLowerCase()}`;
+    const classification = runtimeEnv === 'private_pilot' ? 'SYNTHETIC_ONLY' : 'SYNTHETIC_ONLY';
+
+    await db.run(
+      `INSERT INTO leads (
+        id, lead_code, organization_name, organization_type, business_side,
+        public_source_ref, geographic_area, product_segment, assigned_staff_id,
+        duplicate_key, data_classification
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        leadCode,
+        parsed.data.organizationName,
+        parsed.data.organizationType,
+        parsed.data.businessSide,
+        parsed.data.publicSourceRef,
+        parsed.data.geographicArea,
+        parsed.data.productSegment,
+        assignedStaffId,
+        dupKey,
+        classification,
+      ]
+    );
+    return c.json({ id, leadCode, assignedStaffId }, 201);
+  });
+
+  // Assignments (row-isolated for FIELD_AGENT)
+  app.get('/api/assignments', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY') {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot access assignments.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db.all(
+            `SELECT id, lead_id, staff_id, assigned_by, objective, priority, deadline, status,
+                    blocker_note, created_at, updated_at
+             FROM assignments
+             WHERE staff_id = ?
+             ORDER BY created_at DESC`,
+            [user.id]
+          )
+        : await db.all(
+            `SELECT id, lead_id, staff_id, assigned_by, objective, priority, deadline, status,
+                    blocker_note, created_at, updated_at
+             FROM assignments
+             ORDER BY created_at DESC`
+          );
+    return c.json({ assignments: rows });
+  });
+
+  app.patch('/api/assignments/:id/status', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to update assignment.' }, 403);
+    }
+    const assignmentId = c.req.param('id');
+    const existing = await db.first<{ id: string; staff_id: string }>(
+      `SELECT id, staff_id FROM assignments WHERE id = ? LIMIT 1`,
+      [assignmentId]
+    );
+    if (!existing) {
+      return c.json({ code: 'NOT_FOUND', error: 'Assignment not found.' }, 404);
+    }
+    if (user.role === 'FIELD_AGENT' && existing.staff_id !== user.id) {
+      return c.json({ code: 'FORBIDDEN', error: 'Cannot update another collector assignment.' }, 403);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = patchAssignmentStatusSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid assignment status payload.' }, 400);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `UPDATE assignments
+       SET status = ?, blocker_note = COALESCE(?, blocker_note), updated_at = ?
+       WHERE id = ?`,
+      [parsed.data.status, parsed.data.blockerNote ?? null, nowIso, assignmentId]
+    );
+    return c.json({ id: assignmentId, status: parsed.data.status, updatedAt: nowIso });
+  });
+
+  // Interviews (row-isolated for FIELD_AGENT; atomic D1 batch + scoped idempotency + kill-switch)
+  app.get('/api/interviews', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY') {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot read interviews directly.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db.all(
+            `SELECT id, assignment_id, lead_id, staff_id, interview_date, method, duration_minutes,
+                    completed, respondent_role_category, top_three_pain, wtp_category, offer_tested,
+                    review_status, data_classification, created_at
+             FROM interviews
+             WHERE staff_id = ?
+             ORDER BY created_at DESC`,
+            [user.id]
+          )
+        : await db.all(
+            `SELECT id, assignment_id, lead_id, staff_id, interview_date, method, duration_minutes,
+                    completed, respondent_role_category, top_three_pain, wtp_category, offer_tested,
+                    review_status, data_classification, created_at
+             FROM interviews
+             ORDER BY created_at DESC`
+          );
+    return c.json({ interviews: rows });
+  });
+
+  app.post('/api/interviews', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json(
+        { code: 'FORBIDDEN', error: 'Only authorized human field collectors or Founder can submit interviews.' },
+        403
+      );
+    }
+
+    // Fail-closed kill-switch check
+    const control = await db.first<{ field_capture_suspended: number; suspended_reason: string }>(
+      `SELECT field_capture_suspended, suspended_reason
+       FROM field_pilot_controls
+       WHERE control_key = 'default'
+       LIMIT 1`
+    );
+    if (!control || control.field_capture_suspended !== 0) {
+      return c.json(
+        {
+          code: 'FIELD_CAPTURE_SUSPENDED',
+          error: control?.suspended_reason || 'Field capture is currently suspended.',
+        },
+        503
+      );
+    }
+
+    const raw = await c.req.json().catch(() => null);
+    const parsed = createInterviewSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid interview payload.' }, 400);
+    }
+    const input = parsed.data;
+
+    // Verify lead exists and enforce row-level isolation for FIELD_AGENT
+    const lead = await db.first<{ id: string; assigned_staff_id: string | null }>(
+      `SELECT id, assigned_staff_id FROM leads WHERE id = ? LIMIT 1`,
+      [input.leadId]
+    );
+    if (!lead) {
+      return c.json({ code: 'NOT_FOUND', error: 'Lead not found.' }, 404);
+    }
+    if (user.role === 'FIELD_AGENT' && lead.assigned_staff_id !== user.id) {
+      return c.json({ code: 'FORBIDDEN', error: 'Lead is not assigned to this collector.' }, 403);
+    }
+
+    // Scoped idempotency key + request_sha256 conflict detection
+    const rawIdemKey = (c.req.header('idempotency-key') ?? input.idempotencyKey ?? '').trim();
+    const scopedIdemKey = rawIdemKey ? `${user.id}:POST:/api/interviews:${rawIdemKey}` : null;
+    const requestSha256 = await sha256Hex(JSON.stringify(input));
+
+    if (scopedIdemKey) {
+      const existingIdem = await db.first<{
+        response_status: number;
+        response_body_json: string;
+        request_sha256: string | null;
+      }>(
+        `SELECT response_status, response_body_json, request_sha256
+         FROM idempotency_keys
+         WHERE key = ?
+         LIMIT 1`,
+        [scopedIdemKey]
+      );
+      if (existingIdem) {
+        if (existingIdem.request_sha256 && existingIdem.request_sha256 !== requestSha256) {
+          return c.json(
+            {
+              code: 'IDEMPOTENCY_CONFLICT',
+              error: 'Idempotency key was already used with a different request payload.',
+            },
+            409
+          );
+        }
+        c.header('X-Idempotency-Replayed', 'true');
+        const body = JSON.parse(existingIdem.response_body_json) as Record<string, unknown>;
+        return c.json({ ...body, idempotencyReplayed: true }, existingIdem.response_status as 201);
+      }
+    }
+
+    const interviewId = makeId('int');
+    const evidenceId = makeId('evd');
+    const outboxId = makeId('obx');
+    const eventId = `evt_interview_${interviewId}`;
+    const nowIso = new Date().toISOString();
+
+    const outboxPayload = {
+      interviewId,
+      evidenceId,
+      leadId: input.leadId,
+      staffId: user.id,
+      interviewDate: input.interviewDate,
+      method: input.method,
+      durationMinutes: input.durationMinutes,
+      completed: input.completed,
+      topThreePain: input.topThreePain,
+      wtpCategory: input.wtpCategory,
+      offerTested: input.offerTested,
+    };
+    const outboxPayloadJson = JSON.stringify(outboxPayload);
+    const outboxPayloadSha256 = await sha256Hex(outboxPayloadJson);
+
+    const responseBody = {
+      interviewId,
+      evidenceId,
+      eventId,
+      idempotencyReplayed: false,
+    };
+
+    const statements: AsyncBatchStatement[] = [
+      {
+        sql: `INSERT INTO interviews (
+          id, assignment_id, lead_id, staff_id, interview_date, method, duration_minutes,
+          completed, is_follow_up, respondent_role_category, quotes_last_7d, typical_skus_per_quote,
+          current_quote_channel, current_software_category, software_spend_range,
+          reported_quote_duration_min, observed_quote_duration_min, price_error_experience,
+          quantity_spec_error, commercial_impact, top_three_pain, wtp_category, offer_tested,
+          objection_category, non_identifying_notes, script_version, review_status,
+          source_provenance, data_classification, idempotency_key, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', 'FIELD_ENTRY', 'SYNTHETIC_ONLY', ?, ?, ?)`,
+        params: [
+          interviewId,
+          input.assignmentId ?? null,
+          input.leadId,
+          user.id,
+          input.interviewDate,
+          input.method,
+          input.durationMinutes,
+          input.completed ? 1 : 0,
+          input.isFollowUp ? 1 : 0,
+          input.respondentRoleCategory,
+          input.quotesLast7d,
+          input.typicalSkusPerQuote,
+          input.currentQuoteChannel,
+          input.currentSoftwareCategory,
+          input.softwareSpendRange,
+          input.reportedQuoteDurationMin,
+          input.observedQuoteDurationMin,
+          input.priceErrorExperience,
+          input.quantitySpecError,
+          input.commercialImpact,
+          input.topThreePain ? 1 : 0,
+          input.wtpCategory,
+          input.offerTested,
+          input.objectionCategory,
+          input.nonIdentifyingNotes,
+          input.scriptVersion,
+          scopedIdemKey,
+          nowIso,
+          nowIso,
+        ],
+      },
+      {
+        sql: `INSERT INTO evidence (
+          id, source_type, source_id, evidence_type, collection_method, collector_id,
+          summary, classification, data_classification, status, created_at, updated_at
+        ) VALUES (?, 'INTERVIEW', ?, 'FIELD_INTERVIEW', ?, ?, ?, 'UNVERIFIED', 'SYNTHETIC_ONLY', 'SUBMITTED', ?, ?)`,
+        params: [
+          evidenceId,
+          interviewId,
+          input.method,
+          user.id,
+          `Interview ${interviewId} (${input.wtpCategory}, pain=${input.topThreePain ? 'yes' : 'no'})`,
+          nowIso,
+          nowIso,
+        ],
+      },
+      {
+        sql: `INSERT INTO orca_outbox (
+          id, event_id, event_type, record_id, record_revision, environment,
+          evidence_classification, payload_json, payload_sha256, status,
+          attempt_count, max_attempts, occurred_at, created_at, updated_at
+        ) VALUES (?, ?, 'INTERVIEW_SUBMITTED', ?, 1, ?, 'SYNTHETIC_ONLY', ?, ?, 'PENDING', 0, 5, ?, ?, ?)`,
+        params: [
+          outboxId,
+          eventId,
+          interviewId,
+          runtimeEnv,
+          outboxPayloadJson,
+          outboxPayloadSha256,
+          nowIso,
+          nowIso,
+          nowIso,
+        ],
+      },
+    ];
+
+    if (scopedIdemKey) {
+      statements.push({
+        sql: `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json, request_sha256, created_at)
+              VALUES (?, ?, 'POST:/api/interviews', 201, ?, ?, ?)`,
+        params: [scopedIdemKey, user.id, JSON.stringify(responseBody), requestSha256, nowIso],
+      });
+    }
+
+    await db.batch(statements);
+    return c.json(responseBody, 201);
+  });
+
+  // Evidence (row-isolated for FIELD_AGENT; review FOUNDER only)
+  app.get('/api/evidence', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY') {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot read evidence directly.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db.all(
+            `SELECT id, source_type, source_id, evidence_type, collection_method, collector_id,
+                    summary, classification, data_classification, status, reviewer_id, review_outcome,
+                    reviewed_at, created_at
+             FROM evidence
+             WHERE collector_id = ?
+             ORDER BY created_at DESC`,
+            [user.id]
+          )
+        : await db.all(
+            `SELECT id, source_type, source_id, evidence_type, collection_method, collector_id,
+                    summary, classification, data_classification, status, reviewer_id, review_outcome,
+                    reviewed_at, created_at
+             FROM evidence
+             ORDER BY created_at DESC`
+          );
+    return c.json({ evidence: rows });
+  });
+
+  app.patch('/api/evidence/:id/review', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder human identity required to review evidence.' }, 403);
+    }
+    const evidenceId = c.req.param('id');
+    const existing = await db.first<{ id: string }>(
+      `SELECT id FROM evidence WHERE id = ? LIMIT 1`,
+      [evidenceId]
+    );
+    if (!existing) {
+      return c.json({ code: 'NOT_FOUND', error: 'Evidence record not found.' }, 404);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = reviewEvidenceSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid evidence review payload.' }, 400);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `UPDATE evidence
+       SET status = ?,
+           classification = COALESCE(?, classification),
+           reviewer_id = ?,
+           review_outcome = ?,
+           reviewed_at = ?,
+           updated_at = ?
+       WHERE id = ?`,
+      [
+        parsed.data.status,
+        parsed.data.classification ?? null,
+        user.id,
+        parsed.data.reviewOutcome,
+        nowIso,
+        nowIso,
+        evidenceId,
+      ]
+    );
+    return c.json({
+      id: evidenceId,
+      status: parsed.data.status,
+      reviewerId: user.id,
+      reviewedAt: nowIso,
+    });
+  });
+
+  // Founder read-only overview, gates, approvals
+  app.get('/api/dashboard/overview', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const [leadsCnt, assignmentsCnt, interviewsCnt, evidenceCnt, pendingOutboxCnt, control] =
+      await Promise.all([
+        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM leads`),
+        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM assignments`),
+        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM interviews`),
+        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM evidence`),
+        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'PENDING'`),
+        db.first<{ field_capture_suspended: number; suspended_reason: string }>(
+          `SELECT field_capture_suspended, suspended_reason FROM field_pilot_controls WHERE control_key = 'default' LIMIT 1`
+        ),
+      ]);
+    return c.json({
+      env: runtimeEnv,
+      counts: {
+        leads: Number(leadsCnt?.cnt ?? 0),
+        assignments: Number(assignmentsCnt?.cnt ?? 0),
+        interviews: Number(interviewsCnt?.cnt ?? 0),
+        evidence: Number(evidenceCnt?.cnt ?? 0),
+        pendingOutboxEvents: Number(pendingOutboxCnt?.cnt ?? 0),
+      },
+      fieldCaptureSuspended: control ? control.field_capture_suspended !== 0 : true,
+      suspendedReason: control?.suspended_reason ?? '',
+    });
+  });
+
+  app.get('/api/gates', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const gates = await db.all(
+      `SELECT id, gate_code, title, criteria_summary, founder_decision, remaining_blockers, decided_at, updated_at
+       FROM gate_reviews
+       ORDER BY gate_code ASC`
+    );
+    return c.json({ gates });
+  });
+
+  app.get('/api/approvals', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const approvals = await db.all(
+      `SELECT id, decision_code, category, title, status, authorization_source, scope_summary, decided_at, updated_at
+       FROM founder_decisions
+       ORDER BY decision_code ASC`
+    );
+    return c.json({ approvals });
+  });
+
+  // Authoritative Orca Bridge endpoints (MACHINE_IDENTITY or FOUNDER only)
+  const canAccessOrcaBridge = (user: MappedAccessUser): boolean =>
+    user.identityKind === 'MACHINE_IDENTITY' || user.role === 'FOUNDER';
+
+  app.get('/api/agent/v1/events', async (c) => {
+    const user = c.get('authUser');
+    if (!canAccessOrcaBridge(user)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity or Founder required for Orca bridge.' }, 403);
+    }
+    const rawLimit = Number(c.req.query('limit') ?? '20');
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 100) : 20;
+    const consumerId = (c.req.query('consumerId') ?? user.username).trim() || user.username;
+    const nowIso = new Date().toISOString();
+    const leaseExpiresAt = new Date(Date.now() + 60_000).toISOString();
+
+    const rows = await db.all<{
+      event_sequence: number;
+      id: string;
+      event_id: string;
+      event_type: string;
+      record_id: string;
+      record_revision: number;
+      environment: string;
+      evidence_classification: string;
+      payload_json: string;
+      payload_sha256: string;
+      occurred_at: string;
+    }>(
+      `SELECT event_sequence, id, event_id, event_type, record_id, record_revision,
+              environment, evidence_classification, payload_json, payload_sha256, occurred_at
+       FROM orca_outbox
+       WHERE status = 'PENDING'
+          OR (status = 'LEASED' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?)
+       ORDER BY event_sequence ASC
+       LIMIT ?`,
+      [nowIso, limit]
+    );
+
+    if (rows.length > 0) {
+      await db.batch(
+        rows.map((row) => ({
+          sql: `UPDATE orca_outbox
+                SET status = 'LEASED',
+                    lease_owner = ?,
+                    lease_expires_at = ?,
+                    attempt_count = attempt_count + 1,
+                    updated_at = ?
+                WHERE id = ?`,
+          params: [consumerId, leaseExpiresAt, nowIso, row.id],
+        }))
+      );
+    }
+
+    const events = rows.map((row) => ({
+      schemaVersion: '1.0' as const,
+      eventId: row.event_id,
+      eventSequence: Number(row.event_sequence),
+      eventType: row.event_type,
+      recordId: row.record_id,
+      recordRevision: Number(row.record_revision),
+      environment: row.environment,
+      evidenceClassification: row.evidence_classification,
+      occurredAt: row.occurred_at,
+      payloadSha256: row.payload_sha256,
+      payload: JSON.parse(row.payload_json) as Record<string, unknown>,
+    }));
+
+    return c.json({ schemaVersion: '1.0', events });
+  });
+
+  app.post('/api/agent/v1/ack', async (c) => {
+    const user = c.get('authUser');
+    if (!canAccessOrcaBridge(user)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity or Founder required for Orca bridge.' }, 403);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = agentAckSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid ack payload.' }, 400);
+    }
+    const row = await db.first<{ id: string; event_sequence: number }>(
+      `SELECT id, event_sequence FROM orca_outbox WHERE event_id = ? LIMIT 1`,
+      [parsed.data.eventId]
+    );
+    if (!row) {
+      return c.json({ code: 'NOT_FOUND', error: 'Outbox event not found.' }, 404);
+    }
+    const nowIso = new Date().toISOString();
+    const seq = parsed.data.eventSequence ?? Number(row.event_sequence);
+
+    await db.batch([
+      {
+        sql: `UPDATE orca_outbox
+              SET status = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?
+              WHERE id = ?`,
+        params: [parsed.data.status, nowIso, row.id],
+      },
+      {
+        sql: `INSERT INTO agent_delivery_checkpoints (consumer_id, last_acked_sequence, last_event_id, last_receipt_at, updated_at)
+              VALUES (?, ?, ?, ?, ?)
+              ON CONFLICT(consumer_id) DO UPDATE SET
+                last_acked_sequence = MAX(agent_delivery_checkpoints.last_acked_sequence, excluded.last_acked_sequence),
+                last_event_id = excluded.last_event_id,
+                last_receipt_at = excluded.last_receipt_at,
+                updated_at = excluded.updated_at`,
+        params: [parsed.data.consumerId, seq, parsed.data.eventId, nowIso, nowIso],
+      },
+    ]);
+
+    return c.json({
+      acked: true,
+      eventId: parsed.data.eventId,
+      eventSequence: seq,
+      status: parsed.data.status,
+    });
+  });
+
+  app.get('/api/agent/v1/status', async (c) => {
+    const user = c.get('authUser');
+    if (!canAccessOrcaBridge(user)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity or Founder required for Orca bridge.' }, 403);
+    }
+    const [pending, leased, completed, deadLetter, latest, checkpoints] = await Promise.all([
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'PENDING'`),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'LEASED'`),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'COMPLETED'`),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'DEAD_LETTER'`),
+      db.first<{ max_seq: number | null }>(`SELECT MAX(event_sequence) as max_seq FROM orca_outbox`),
+      db.all(
+        `SELECT consumer_id, last_acked_sequence, last_event_id, last_receipt_at, bridge_heartbeat_at
+         FROM agent_delivery_checkpoints
+         ORDER BY consumer_id ASC`
+      ),
+    ]);
+    return c.json({
+      schemaVersion: '1.0',
+      pendingCount: Number(pending?.cnt ?? 0),
+      leasedCount: Number(leased?.cnt ?? 0),
+      completedCount: Number(completed?.cnt ?? 0),
+      deadLetterCount: Number(deadLetter?.cnt ?? 0),
+      lastCommittedSequence: Number(latest?.max_seq ?? 0),
+      checkpoints,
+    });
+  });
+
+  app.post('/api/agent/v1/heartbeat', async (c) => {
+    const user = c.get('authUser');
+    if (!canAccessOrcaBridge(user)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Machine identity or Founder required for Orca bridge.' }, 403);
+    }
+    const raw = await c.req.json().catch(() => null);
+    const parsed = agentHeartbeatSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid heartbeat payload.' }, 400);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `INSERT INTO agent_delivery_checkpoints (consumer_id, bridge_heartbeat_at, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(consumer_id) DO UPDATE SET
+         bridge_heartbeat_at = excluded.bridge_heartbeat_at,
+         updated_at = excluded.updated_at`,
+      [parsed.data.consumerId, nowIso, nowIso]
+    );
+    return c.json({ ok: true, consumerId: parsed.data.consumerId, heartbeatAt: nowIso });
+  });
+
+  // Unknown /api/* routes always return 404 JSON (never SPA HTML)
+  app.all('/api/*', (c) =>
+    c.json({ code: 'NOT_FOUND', error: `API route not found: ${c.req.path}` }, 404)
+  );
+
+  return app;
+}
