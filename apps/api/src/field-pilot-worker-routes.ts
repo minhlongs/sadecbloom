@@ -252,18 +252,26 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       resolved.user.identityKind === 'HUMAN_IDENTITY' &&
       !['GET', 'HEAD', 'OPTIONS'].includes(method)
     ) {
+      const expectedOrigin = new URL(c.req.url).origin;
       const origin = c.req.header('origin');
-      if (origin) {
-        const expectedOrigin = new URL(c.req.url).origin;
-        if (origin !== expectedOrigin) {
-          return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin mutation rejected.' }, 403);
+      const referer = c.req.header('referer');
+      if (origin && origin !== expectedOrigin) {
+        return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin mutation rejected.' }, 403);
+      }
+      if (!origin && referer) {
+        try {
+          if (new URL(referer).origin !== expectedOrigin) {
+            return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin referer rejected.' }, 403);
+          }
+        } catch {
+          return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Invalid referer header.' }, 403);
         }
       }
-      const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+      const mediaType = (c.req.header('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
       const hasCustomHeader = Boolean(c.req.header('x-csrf-token') || c.req.header('x-requested-with'));
-      if (!contentType.includes('application/json') && !hasCustomHeader) {
+      if (mediaType !== 'application/json' && !hasCustomHeader) {
         return c.json(
-          { code: 'CSRF_HEADER_REQUIRED', error: 'JSON content-type or custom CSRF header required.' },
+          { code: 'CSRF_HEADER_REQUIRED', error: 'Exact application/json content-type or custom CSRF header required.' },
           403
         );
       }
