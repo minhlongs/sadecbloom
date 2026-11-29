@@ -507,9 +507,9 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
             return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin state-changing request rejected.' }, 403);
           }
         }
-        const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+        const mediaType = (c.req.header('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
         const hasCustomHeader = Boolean(c.req.header('x-csrf-token') || c.req.header('x-requested-with'));
-        if (!contentType.includes('application/json') && !hasCustomHeader) {
+        if (mediaType !== 'application/json' && !hasCustomHeader) {
           return c.json({ code: 'CSRF_HEADER_REQUIRED', error: 'JSON Content-Type or CSRF header required.' }, 403);
         }
       }
