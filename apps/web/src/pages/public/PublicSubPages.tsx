@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { formatVnd } from '../../design-system/primitives.js';
-import { PublicLayout, trackPublicEvent } from './PublicLayout.js';
+import { isPublicShowcaseOrigin, PublicLayout, trackPublicEvent } from './PublicLayout.js';
 import { SyntheticQuotePreviewCard } from './HomePage.js';
 
 interface ComparisonMatrixRow {
@@ -1048,6 +1048,7 @@ export function SampleQuotePage() {
 }
 
 export function PilotRegistrationPage() {
+  const isShowcase = isPublicShowcaseOrigin();
   const [searchParams] = useSearchParams();
   const typeParam = searchParams.get('type');
   const initialType =
@@ -1084,6 +1085,7 @@ export function PilotRegistrationPage() {
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
+    if (isShowcase) return;
     setErrorMsg(null);
     setSuccessMsg(null);
 
@@ -1147,17 +1149,62 @@ export function PilotRegistrationPage() {
       <section className="st-subpage-band">
         <div className="st-container st-narrow">
           <span className="st-eyebrow">
-            CHẾ ĐỘ GIẢ LẬP (SYNTHETIC_ONLY • REAL_LEAD_CAPTURE: HOLD)
+            {isShowcase
+              ? 'CHẾ ĐỘ GIỚI THIỆU (PUBLIC SHOWCASE • CHƯA THU THẬP DỮ LIỆU)'
+              : 'CHẾ ĐỘ GIẢ LẬP (SYNTHETIC_ONLY • REAL_LEAD_CAPTURE: HOLD)'}
           </span>
           <h1 className="st-hero-title">
             Đăng ký quan tâm <span className="st-italic">chương trình thử nghiệm</span>
           </h1>
           <p className="st-hero-subtitle">
-            Biểu mẫu này phục vụ kiểm thử nội bộ với dữ liệu giả lập. Không gửi tin nhắn
-            Zalo/SMS/Email tự động và không thu phí.
+            {isShowcase
+              ? 'Trang giới thiệu công khai chỉ phục vụ tham khảo quy trình và mẫu báo giá chuẩn. Không thu thập thông tin cá nhân trực tuyến.'
+              : 'Biểu mẫu này phục vụ kiểm thử nội bộ với dữ liệu giả lập. Không gửi tin nhắn Zalo/SMS/Email tự động và không thu phí.'}
           </p>
 
-          <form
+          {isShowcase ? (
+            <div
+              className="st-card-white"
+              role="status"
+              style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                <span
+                  className="material-symbols-outlined st-icon-filled"
+                  aria-hidden="true"
+                  style={{ color: 'var(--st-primary)', flexShrink: 0, marginTop: '2px' }}
+                >
+                  info
+                </span>
+                <div>
+                  <h2
+                    className="st-compare-title"
+                    style={{ margin: '0 0 8px', color: 'var(--st-primary)' }}
+                  >
+                    Chế độ giới thiệu (Showcase) — Chưa mở thu thập thông tin khách hàng trực tuyến
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7, color: 'var(--st-muted)' }}>
+                    Hệ thống đang ở chế độ giới thiệu công khai (read-only showcase). Để bảo vệ quyền
+                    riêng tư và đảm bảo quy trình kiểm thử thực địa có kiểm soát, biểu mẫu gửi thông
+                    tin trực tuyến tạm thời chưa mở trên tên miền này.
+                  </p>
+                </div>
+              </div>
+
+              <div className="st-hero-ctas" style={{ marginTop: '4px' }}>
+                <Link to="/bao-gia-mau" className="st-btn-primary">
+                  <span className="material-symbols-outlined" aria-hidden="true">
+                    description
+                  </span>
+                  <span>Xem báo giá mẫu</span>
+                </Link>
+                <Link to="/cach-hoat-dong" className="st-btn-outline">
+                  <span>Xem cách hoạt động →</span>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form
             className="st-card-white"
             onSubmit={(e) => void handleSubmit(e)}
             style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
@@ -1423,6 +1470,7 @@ export function PilotRegistrationPage() {
               )}
             </div>
           </form>
+          )}
         </div>
       </section>
     </PublicLayout>

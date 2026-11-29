@@ -249,7 +249,7 @@ function logLine(level, message, meta = {}) {
   process.stdout.write(`${JSON.stringify(entry)}\n`);
 }
 
-async function pollOnce(config, checkpoint) {
+export async function pollOnce(config, checkpoint) {
   const baseUrl = config.pilotUrl.replace(/\/+$/, '');
   const eventsUrl = `${baseUrl}/api/agent/v1/events?after=${encodeURIComponent(String(checkpoint.cursor))}&limit=${config.limit}`;
   const headers = buildAuthHeaders(process.env);
@@ -268,6 +268,7 @@ async function pollOnce(config, checkpoint) {
   const events = Array.isArray(body) ? body : Array.isArray(body?.events) ? body.events : [];
 
   fs.mkdirSync(config.inboxDir, { recursive: true });
+  const acceptedEvents = [];
   const result = await processEventsBatch(events, checkpoint, {
     writeArtifact: (sanitizedEvent) => {
       const seq = String(sanitizedEvent.eventSequence).padStart(10, '0');
@@ -276,6 +277,10 @@ async function pollOnce(config, checkpoint) {
       const tmpPath = `${targetPath}.tmp.${process.pid}`;
       fs.writeFileSync(tmpPath, `${JSON.stringify(sanitizedEvent, null, 2)}\n`, 'utf8');
       fs.renameSync(tmpPath, targetPath);
+      acceptedEvents.push({
+        eventId: String(sanitizedEvent.eventId),
+        eventSequence: Number(sanitizedEvent.eventSequence),
+      });
     },
   });
 
@@ -291,27 +296,32 @@ async function pollOnce(config, checkpoint) {
   saveCheckpointAtomic(config.checkpointPath, nextCheckpoint);
 
   const stats = computeLatencyStats(nextCheckpoint.latencySamplesMs);
-  const lastEventId =
-    nextCheckpoint.processedEventIds.length > 0
-      ? nextCheckpoint.processedEventIds[nextCheckpoint.processedEventIds.length - 1]
-      : undefined;
+  const consumerId = process.env.ORCA_CONSUMER_ID || 'orca-poller';
   const ackUrl = `${baseUrl}/api/agent/v1/ack`;
-  const ackRes = await fetch(ackUrl, {
-    method: 'POST',
-    headers: {
-      ...headers,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      consumerId: process.env.ORCA_CONSUMER_ID || 'orca-poller',
-      lastAckedSequence: nextCheckpoint.cursor,
-      ...(lastEventId ? { lastEventId } : {}),
-    }),
-    redirect: 'manual',
-  });
+  for (const evt of acceptedEvents) {
+    const ackRes = await fetch(ackUrl, {
+      method: 'POST',
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        consumerId,
+        eventId: evt.eventId,
+        eventSequence: evt.eventSequence,
+        status: 'COMPLETED',
+      }),
+      redirect: 'manual',
+    });
 
-  if (!ackRes.ok) {
-    logLine('warn', 'ack_heartbeat_failed', { status: ackRes.status, cursor: nextCheckpoint.cursor });
+    if (!ackRes.ok) {
+      logLine('error', 'ack_event_failed', {
+        status: ackRes.status,
+        eventId: evt.eventId,
+        eventSequence: evt.eventSequence,
+      });
+      throw new Error(`ack_http_${ackRes.status}:${evt.eventId}`);
+    }
   }
 
   logLine('info', 'poll_cycle_complete', {

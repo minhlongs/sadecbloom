@@ -28,11 +28,17 @@ export function isBlockedPublicSpaPath(pathname: string): boolean {
   );
 }
 
+const PUBLIC_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'";
+const PUBLIC_HSTS = 'max-age=31536000; includeSubDomains';
+
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'Content-Security-Policy': PUBLIC_CSP,
+      'Strict-Transport-Security': PUBLIC_HSTS,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -98,7 +104,10 @@ export default {
     if (env.ASSETS) {
       const assetRes = await env.ASSETS.fetch(request);
       const headers = new Headers(assetRes.headers);
+      headers.set('Content-Security-Policy', PUBLIC_CSP);
+      headers.set('Strict-Transport-Security', PUBLIC_HSTS);
       headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('X-Frame-Options', 'DENY');
       headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
       return new Response(assetRes.body, {
         status: assetRes.status,

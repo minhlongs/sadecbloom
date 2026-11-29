@@ -480,15 +480,30 @@ describe('SC06.2: Cloudflare Private Field Pilot Worker Runtime & Negative Secur
       expect(jsRes.status).toBe(401);
       expect(assetsFetchCount).toBe(0);
 
-      // Authenticated human CAN fetch SPA HTML
+      // Authenticated Founder on '/' redirects to /admin/overview with CSP + HSTS headers
       const founderJwt = await makeHumanJwt('founder@sadecbloom.vn');
-      const okRes = await worker.fetch(
+      const rootRedirectRes = await worker.fetch(
         new Request('https://pilot.sadecbloom.vn/', {
           headers: { 'CF-Access-Jwt-Assertion': founderJwt },
         }),
         env
       );
+      expect(rootRedirectRes.status).toBe(302);
+      expect(rootRedirectRes.headers.get('location')).toBe('/admin/overview');
+      expect(rootRedirectRes.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+      expect(rootRedirectRes.headers.get('strict-transport-security')).toBe(
+        'max-age=31536000; includeSubDomains'
+      );
+
+      // Authenticated human CAN fetch SPA HTML on /admin/overview
+      const okRes = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/admin/overview', {
+          headers: { 'CF-Access-Jwt-Assertion': founderJwt },
+        }),
+        env
+      );
       expect(okRes.status).toBe(200);
+      expect(okRes.headers.get('content-security-policy')).toContain("default-src 'self'");
       expect(assetsFetchCount).toBe(1);
     });
 
@@ -620,6 +635,195 @@ describe('SC06.2: Cloudflare Private Field Pilot Worker Runtime & Negative Secur
       expect(((await unconfiguredRes.json()) as { code: string }).code).toBe(
         'BLOCKED_ACCESS_CONFIGURATION_REQUIRED'
       );
+    });
+  });
+
+  describe('4. Orca Delivery Protocol Recovery, API Contract Parity & Governance Seed', () => {
+    it('supports ?after= cursor, expired LEASED recovery, and batch/cumulative ACK', async () => {
+      const collectorAJwt = await makeHumanJwt('collector.a@sadecbloom.vn');
+      const orcaJwt = await makeMachineJwt(ALLOWED_MACHINE_CN);
+
+      // Submit 2 interviews to enqueue 2 outbox events
+      const r1 = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/interviews', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Access-Jwt-Assertion': collectorAJwt,
+          },
+          body: JSON.stringify(buildInterviewPayload('lead_col_a_01')),
+        }),
+        env
+      );
+      expect(r1.status).toBe(201);
+
+      const r2 = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/interviews', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Access-Jwt-Assertion': collectorAJwt,
+          },
+          body: JSON.stringify(buildInterviewPayload('lead_col_a_01')),
+        }),
+        env
+      );
+      expect(r2.status).toBe(201);
+
+      // Poll with ?after=1 should return only sequence 2
+      const pollAfter = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/agent/v1/events?after=1&limit=10', {
+          headers: { 'CF-Access-Jwt-Assertion': orcaJwt },
+        }),
+        env
+      );
+      expect(pollAfter.status).toBe(200);
+      const afterBody = (await pollAfter.json()) as { events: Array<{ eventSequence: number; eventId: string }> };
+      expect(afterBody.events).toHaveLength(1);
+      expect(afterBody.events[0]!.eventSequence).toBe(2);
+
+      // Expire lease on sequence 2 and verify it is re-leased even with ?after=99
+      sqlite.run(
+        `UPDATE orca_outbox SET lease_expires_at = '2000-01-01T00:00:00.000Z' WHERE event_sequence = 2`
+      );
+      const recoverPoll = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/agent/v1/events?after=99&limit=10', {
+          headers: { 'CF-Access-Jwt-Assertion': orcaJwt },
+        }),
+        env
+      );
+      expect(recoverPoll.status).toBe(200);
+      const recoverBody = (await recoverPoll.json()) as { events: Array<{ eventSequence: number }> };
+      expect(recoverBody.events.map((e) => e.eventSequence)).toEqual([2]);
+
+      // Batch/cumulative ACK up to sequence 2 transitions both rows to COMPLETED
+      const batchAck = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/agent/v1/ack', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Access-Jwt-Assertion': orcaJwt,
+          },
+          body: JSON.stringify({
+            consumerId: 'orca-batch-consumer',
+            lastAckedSequence: 2,
+            status: 'ACKED',
+          }),
+        }),
+        env
+      );
+      expect(batchAck.status).toBe(200);
+      const ackJson = (await batchAck.json()) as { acked: boolean; lastAckedSequence: number; status: string };
+      expect(ackJson.acked).toBe(true);
+      expect(ackJson.lastAckedSequence).toBe(2);
+      expect(ackJson.status).toBe('COMPLETED');
+    });
+
+    it('returns contract-aligned payloads for leads, assignments, interviews, evidence, overview, seller-ops, and sidebar routes', async () => {
+      const founderJwt = await makeHumanJwt('founder@sadecbloom.vn');
+      const collectorAJwt = await makeHumanJwt('collector.a@sadecbloom.vn');
+
+      // Public marketing redirect for FIELD_AGENT -> /field/today
+      const fieldRedirect = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/nha-thau', {
+          headers: { 'CF-Access-Jwt-Assertion': collectorAJwt },
+        }),
+        env
+      );
+      expect(fieldRedirect.status).toBe(302);
+      expect(fieldRedirect.headers.get('location')).toBe('/field/today');
+
+      const leadsRes = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/leads', {
+          headers: { 'CF-Access-Jwt-Assertion': founderJwt },
+        }),
+        env
+      );
+      expect(leadsRes.status).toBe(200);
+      const leadsBody = (await leadsRes.json()) as { items: unknown[]; leads: unknown[] };
+      expect(Array.isArray(leadsBody.items)).toBe(true);
+      expect(leadsBody.items.length).toBe(leadsBody.leads.length);
+
+      const overviewRes = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/dashboard/overview', {
+          headers: { 'CF-Access-Jwt-Assertion': founderJwt },
+        }),
+        env
+      );
+      expect(overviewRes.status).toBe(200);
+      const overviewBody = (await overviewRes.json()) as {
+        operations: {
+          tasksPending: number;
+          tasksOverdue: number;
+          evidenceAwaitingReview: number;
+          engineeringTasksOpen: number;
+        };
+      };
+      expect(typeof overviewBody.operations.tasksPending).toBe('number');
+      expect(typeof overviewBody.operations.tasksOverdue).toBe('number');
+      expect(typeof overviewBody.operations.evidenceAwaitingReview).toBe('number');
+      expect(typeof overviewBody.operations.engineeringTasksOpen).toBe('number');
+
+      const sellerOpsRes = await worker.fetch(
+        new Request('https://pilot.sadecbloom.vn/api/admin/seller-ops', {
+          headers: { 'CF-Access-Jwt-Assertion': founderJwt },
+        }),
+        env
+      );
+      expect(sellerOpsRes.status).toBe(200);
+      const sellerOpsBody = (await sellerOpsRes.json()) as { mode: string; authorization: string };
+      expect(sellerOpsBody.mode).toBe('SYNTHETIC_ONLY');
+      expect(sellerOpsBody.authorization).toBe('HOLD');
+
+      for (const route of [
+        '/api/assignments',
+        '/api/interviews',
+        '/api/evidence',
+        '/api/staff',
+        '/api/offers',
+        '/api/expenses',
+        '/api/budgets',
+        '/api/activity',
+        '/api/feedback',
+        '/api/engineering',
+        '/api/audit',
+        '/api/settings',
+      ]) {
+        const res = await worker.fetch(
+          new Request(`https://pilot.sadecbloom.vn${route}`, {
+            headers: { 'CF-Access-Jwt-Assertion': founderJwt },
+          }),
+          env
+        );
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as { items: unknown[] };
+        expect(Array.isArray(body.items)).toBe(true);
+      }
+    });
+
+    it('applies seed-d1-governance.mjs idempotently without overwriting existing rows', async () => {
+      const { buildGovernanceSeedSql } = await import('../scripts/seed-d1-governance.mjs');
+      const sql = buildGovernanceSeedSql();
+      sqlite.exec(sql);
+      sqlite.exec(sql);
+
+      const gatesCount = sqlite.get<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM gate_reviews`);
+      const passCount = sqlite.get<{ cnt: number }>(
+        `SELECT COUNT(*) as cnt FROM gate_reviews WHERE founder_decision = 'PASS'`
+      );
+      expect(gatesCount?.cnt).toBe(10);
+      expect(passCount?.cnt).toBe(0);
+
+      const fdCount = sqlite.get<{ cnt: number }>(
+        `SELECT COUNT(*) as cnt FROM founder_decisions WHERE decision_code IN ('FD-01','FD-02','FD-03','FD-04','FD-05','FD-06')`
+      );
+      expect(fdCount?.cnt).toBe(6);
+
+      const synUser = sqlite.get<{ role: string; data_classification: string }>(
+        `SELECT role, data_classification FROM users WHERE email = 'synthetic-collector@sadecbloom.invalid'`
+      );
+      expect(synUser?.role).toBe('FIELD_AGENT');
+      expect(synUser?.data_classification).toBe('SYNTHETIC_ONLY');
     });
   });
 });

@@ -10,7 +10,12 @@ const NAV_ITEMS = [
   { to: '/kien-thuc', label: 'Kiến thức' },
 ] as const;
 
+export function isPublicShowcaseOrigin(): boolean {
+  return typeof window !== 'undefined' && window.location.hostname.includes('sadecbloom-public');
+}
+
 export function trackPublicEvent(eventName: string, routePath: string): void {
+  if (isPublicShowcaseOrigin()) return;
   const params = new URLSearchParams(window.location.search);
   void fetch('/api/public/analytics/event', {
     method: 'POST',
@@ -61,6 +66,7 @@ export function PublicLayout({
 }: PublicLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const isShowcase = isPublicShowcaseOrigin();
 
   return (
     <div className="st-page">
@@ -93,11 +99,13 @@ export function PublicLayout({
             >
               Đăng ký thử nghiệm
             </Link>
-            <Link to="/login" className="st-btn-user" aria-label="Đăng nhập nội bộ">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                person
-              </span>
-            </Link>
+            {!isShowcase && (
+              <Link to="/login" className="st-btn-user" aria-label="Đăng nhập nội bộ">
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  person
+                </span>
+              </Link>
+            )}
             <button
               type="button"
               className="st-mobile-menu-btn"
@@ -141,9 +149,11 @@ export function PublicLayout({
         >
           Đăng ký thử nghiệm
         </Link>
-        <Link to="/login" className="st-mobile-link" onClick={() => setMenuOpen(false)}>
-          Đăng nhập nội bộ
-        </Link>
+        {!isShowcase && (
+          <Link to="/login" className="st-mobile-link" onClick={() => setMenuOpen(false)}>
+            Đăng nhập nội bộ
+          </Link>
+        )}
       </nav>
 
       <div className="st-header-spacer" aria-hidden="true" />

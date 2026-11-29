@@ -37,17 +37,53 @@ export function isBlockedCommercialSpaPath(pathname: string): boolean {
   );
 }
 
+const PUBLIC_MARKETING_REDIRECT_PATHS = new Set<string>([
+  '/',
+  '/nha-thau',
+  '/cach-hoat-dong',
+  '/bao-gia-mau',
+  '/dang-ky-thu-nghiem',
+  '/kien-thuc',
+  '/ve-chung-toi',
+  '/lien-he',
+  '/bao-mat',
+  '/dieu-khoan',
+]);
+
+const PRIVATE_PILOT_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'";
+
+const HSTS_HEADER = 'max-age=31536000; includeSubDomains';
+
+export function isPublicMarketingRedirectPath(pathname: string): boolean {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return false;
+  }
+  const normalized = decoded.replace(/\/+/g, '/').replace(/\/$/, '').toLowerCase() || '/';
+  return PUBLIC_MARKETING_REDIRECT_PATHS.has(normalized);
+}
+
+function applySecurityHeaders(headers: Headers): void {
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('Cache-Control', 'no-store');
+  headers.set('Content-Security-Policy', PRIVATE_PILOT_CSP);
+  headers.set('Strict-Transport-Security', HSTS_HEADER);
+}
+
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
+  const headers = new Headers({
+    'Content-Type': 'application/json; charset=utf-8',
+  });
+  applySecurityHeaders(headers);
   return new Response(JSON.stringify(body), {
     status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'X-Robots-Tag': 'noindex, nofollow',
-      'Cache-Control': 'no-store',
-    },
+    headers,
   });
 }
 
@@ -97,14 +133,20 @@ export default {
       return jsonResponse({ code: resolved.code, error: resolved.error }, resolved.status);
     }
 
+    // Redirect public marketing paths to the authenticated role landing route
+    if (isPublicMarketingRedirectPath(url.pathname)) {
+      const targetPath = resolved.user.role === 'FIELD_AGENT' ? '/field/today' : '/admin/overview';
+      const headers = new Headers({
+        Location: targetPath,
+      });
+      applySecurityHeaders(headers);
+      return new Response(null, { status: 302, headers });
+    }
+
     if (env.ASSETS) {
       const assetRes = await env.ASSETS.fetch(request);
       const headers = new Headers(assetRes.headers);
-      headers.set('X-Content-Type-Options', 'nosniff');
-      headers.set('X-Frame-Options', 'DENY');
-      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-      headers.set('X-Robots-Tag', 'noindex, nofollow');
-      headers.set('Cache-Control', 'no-store');
+      applySecurityHeaders(headers);
       return new Response(assetRes.body, {
         status: assetRes.status,
         statusText: assetRes.statusText,

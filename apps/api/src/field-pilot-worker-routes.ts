@@ -169,12 +169,22 @@ const killSwitchSchema = z.object({
   suspendedReason: z.string().trim().max(500).default(''),
 });
 
-const agentAckSchema = z.object({
-  consumerId: z.string().trim().min(1).max(120),
-  eventId: z.string().trim().min(1).max(120),
-  eventSequence: z.number().int().min(0).optional(),
-  status: z.enum(['COMPLETED', 'DEAD_LETTER']).default('COMPLETED'),
-});
+const agentAckStatusSchema = z.enum(['COMPLETED', 'ACKED', 'DEAD_LETTER']).default('COMPLETED');
+
+const agentAckSchema = z.union([
+  z.object({
+    consumerId: z.string().trim().min(1).max(120),
+    eventId: z.string().trim().min(1).max(120),
+    eventSequence: z.number().int().min(0).optional(),
+    status: agentAckStatusSchema,
+  }),
+  z.object({
+    consumerId: z.string().trim().min(1).max(120),
+    lastAckedSequence: z.number().int().min(0),
+    lastEventId: z.string().trim().min(1).max(120).optional(),
+    status: agentAckStatusSchema,
+  }),
+]);
 
 const agentHeartbeatSchema = z.object({
   consumerId: z.string().trim().min(1).max(120),
@@ -384,7 +394,7 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
              FROM leads
              ORDER BY created_at DESC`
           );
-    return c.json({ leads: rows });
+    return c.json({ items: rows, leads: rows });
   });
 
   app.post('/api/leads', async (c) => {
@@ -442,20 +452,26 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     const rows =
       user.role === 'FIELD_AGENT'
         ? await db.all(
-            `SELECT id, lead_id, staff_id, assigned_by, objective, priority, deadline, status,
-                    blocker_note, created_at, updated_at
-             FROM assignments
-             WHERE staff_id = ?
-             ORDER BY created_at DESC`,
+            `SELECT a.id, a.lead_id, a.staff_id, a.assigned_by, a.objective, a.priority, a.deadline, a.status,
+                    a.blocker_note, a.created_at, a.updated_at,
+                    l.organization_name, l.geographic_area, u.display_name AS staff_name
+             FROM assignments a
+             LEFT JOIN leads l ON l.id = a.lead_id
+             LEFT JOIN users u ON u.id = a.staff_id
+             WHERE a.staff_id = ?
+             ORDER BY a.created_at DESC`,
             [user.id]
           )
         : await db.all(
-            `SELECT id, lead_id, staff_id, assigned_by, objective, priority, deadline, status,
-                    blocker_note, created_at, updated_at
-             FROM assignments
-             ORDER BY created_at DESC`
+            `SELECT a.id, a.lead_id, a.staff_id, a.assigned_by, a.objective, a.priority, a.deadline, a.status,
+                    a.blocker_note, a.created_at, a.updated_at,
+                    l.organization_name, l.geographic_area, u.display_name AS staff_name
+             FROM assignments a
+             LEFT JOIN leads l ON l.id = a.lead_id
+             LEFT JOIN users u ON u.id = a.staff_id
+             ORDER BY a.created_at DESC`
           );
-    return c.json({ assignments: rows });
+    return c.json({ items: rows, assignments: rows });
   });
 
   app.patch('/api/assignments/:id/status', async (c) => {
@@ -513,22 +529,28 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     const rows =
       user.role === 'FIELD_AGENT'
         ? await db.all(
-            `SELECT id, assignment_id, lead_id, staff_id, interview_date, method, duration_minutes,
-                    completed, respondent_role_category, top_three_pain, wtp_category, offer_tested,
-                    review_status, data_classification, created_at
-             FROM interviews
-             WHERE staff_id = ?
-             ORDER BY created_at DESC`,
+            `SELECT i.id, i.assignment_id, i.lead_id, i.staff_id, i.interview_date, i.method, i.duration_minutes,
+                    i.completed, i.respondent_role_category, i.top_three_pain, i.wtp_category, i.offer_tested,
+                    i.review_status, i.data_classification, i.created_at,
+                    l.organization_name, l.geographic_area, u.display_name AS staff_name
+             FROM interviews i
+             LEFT JOIN leads l ON l.id = i.lead_id
+             LEFT JOIN users u ON u.id = i.staff_id
+             WHERE i.staff_id = ?
+             ORDER BY i.created_at DESC`,
             [user.id]
           )
         : await db.all(
-            `SELECT id, assignment_id, lead_id, staff_id, interview_date, method, duration_minutes,
-                    completed, respondent_role_category, top_three_pain, wtp_category, offer_tested,
-                    review_status, data_classification, created_at
-             FROM interviews
-             ORDER BY created_at DESC`
+            `SELECT i.id, i.assignment_id, i.lead_id, i.staff_id, i.interview_date, i.method, i.duration_minutes,
+                    i.completed, i.respondent_role_category, i.top_three_pain, i.wtp_category, i.offer_tested,
+                    i.review_status, i.data_classification, i.created_at,
+                    l.organization_name, l.geographic_area, u.display_name AS staff_name
+             FROM interviews i
+             LEFT JOIN leads l ON l.id = i.lead_id
+             LEFT JOIN users u ON u.id = i.staff_id
+             ORDER BY i.created_at DESC`
           );
-    return c.json({ interviews: rows });
+    return c.json({ items: rows, interviews: rows });
   });
 
   app.post('/api/interviews', async (c) => {
@@ -737,25 +759,30 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     if (user.identityKind !== 'HUMAN_IDENTITY') {
       return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot read evidence directly.' }, 403);
     }
+    if (!['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Role not permitted to access field evidence.' }, 403);
+    }
     const rows =
       user.role === 'FIELD_AGENT'
         ? await db.all(
-            `SELECT id, source_type, source_id, evidence_type, collection_method, collector_id,
-                    summary, classification, data_classification, status, reviewer_id, review_outcome,
-                    reviewed_at, created_at
-             FROM evidence
-             WHERE collector_id = ?
-             ORDER BY created_at DESC`,
+            `SELECT e.id, e.source_type, e.source_id, e.evidence_type, e.collection_method, e.collector_id,
+                    e.summary, e.classification, e.data_classification, e.status, e.reviewer_id, e.review_outcome,
+                    e.reviewed_at, e.created_at, u.display_name AS collector_name
+             FROM evidence e
+             LEFT JOIN users u ON u.id = e.collector_id
+             WHERE e.collector_id = ?
+             ORDER BY e.created_at DESC`,
             [user.id]
           )
         : await db.all(
-            `SELECT id, source_type, source_id, evidence_type, collection_method, collector_id,
-                    summary, classification, data_classification, status, reviewer_id, review_outcome,
-                    reviewed_at, created_at
-             FROM evidence
-             ORDER BY created_at DESC`
+            `SELECT e.id, e.source_type, e.source_id, e.evidence_type, e.collection_method, e.collector_id,
+                    e.summary, e.classification, e.data_classification, e.status, e.reviewer_id, e.review_outcome,
+                    e.reviewed_at, e.created_at, u.display_name AS collector_name
+             FROM evidence e
+             LEFT JOIN users u ON u.id = e.collector_id
+             ORDER BY e.created_at DESC`
           );
-    return c.json({ evidence: rows });
+    return c.json({ items: rows, evidence: rows });
   });
 
   app.patch('/api/evidence/:id/review', async (c) => {
@@ -810,23 +837,52 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
       return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
     }
-    const [leadsCnt, assignmentsCnt, interviewsCnt, evidenceCnt, pendingOutboxCnt, control] =
-      await Promise.all([
-        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM leads`),
-        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM assignments`),
-        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM interviews`),
-        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM evidence`),
-        db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'PENDING'`),
-        db.first<{ field_capture_suspended: number; suspended_reason: string }>(
-          `SELECT field_capture_suspended, suspended_reason FROM field_pilot_controls WHERE control_key = 'default' LIMIT 1`
-        ),
-      ]);
+    const nowIso = new Date().toISOString();
+    const [
+      leadsCnt,
+      assignmentsCnt,
+      tasksPendingCnt,
+      tasksOverdueCnt,
+      interviewsCnt,
+      evidenceCnt,
+      evidenceAwaitingCnt,
+      engineeringOpenCnt,
+      pendingOutboxCnt,
+      control,
+    ] = await Promise.all([
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM leads`),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM assignments`),
+      db.first<{ cnt: number }>(
+        `SELECT COUNT(*) as cnt FROM assignments WHERE status IN ('ASSIGNED', 'ACCEPTED', 'IN_PROGRESS', 'SUBMITTED')`
+      ),
+      db.first<{ cnt: number }>(
+        `SELECT COUNT(*) as cnt FROM assignments WHERE deadline IS NOT NULL AND deadline < ? AND status NOT IN ('APPROVED', 'REJECTED', 'CANCELLED')`,
+        [nowIso]
+      ),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM interviews`),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM evidence`),
+      db.first<{ cnt: number }>(
+        `SELECT COUNT(*) as cnt FROM evidence WHERE status IN ('SUBMITTED', 'UNDER_REVIEW')`
+      ),
+      db
+        .first<{ cnt: number }>(
+          `SELECT COUNT(*) as cnt FROM engineering_tasks WHERE status NOT IN ('DONE', 'CANCELLED', 'CLOSED')`
+        )
+        .catch(() => ({ cnt: 0 })),
+      db.first<{ cnt: number }>(`SELECT COUNT(*) as cnt FROM orca_outbox WHERE status = 'PENDING'`),
+      db.first<{ field_capture_suspended: number; suspended_reason: string }>(
+        `SELECT field_capture_suspended, suspended_reason FROM field_pilot_controls WHERE control_key = 'default' LIMIT 1`
+      ),
+    ]);
     const leadsCount = Number(leadsCnt?.cnt ?? 0);
     const assignmentsCount = Number(assignmentsCnt?.cnt ?? 0);
+    const tasksPending = Number(tasksPendingCnt?.cnt ?? 0);
+    const tasksOverdue = Number(tasksOverdueCnt?.cnt ?? 0);
     const interviewsCount = Number(interviewsCnt?.cnt ?? 0);
     const evidenceCount = Number(evidenceCnt?.cnt ?? 0);
+    const evidenceAwaitingReview = Number(evidenceAwaitingCnt?.cnt ?? 0);
+    const engineeringTasksOpen = Number(engineeringOpenCnt?.cnt ?? 0);
     const pendingOutboxCount = Number(pendingOutboxCnt?.cnt ?? 0);
-    const nowIso = new Date().toISOString();
 
     return c.json({
       env: runtimeEnv,
@@ -860,8 +916,12 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       },
       operations: {
         leadsTotal: leadsCount,
+        tasksPending,
+        tasksOverdue,
+        evidenceAwaitingReview,
+        engineeringTasksOpen,
         assignmentsActive: assignmentsCount,
-        evidencePendingReview: evidenceCount,
+        evidencePendingReview: evidenceAwaitingReview,
         outboxPending: pendingOutboxCount,
       },
       finance: {
@@ -918,6 +978,144 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     return c.json({ items });
   });
 
+  app.get('/api/admin/seller-ops', (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    return c.json({
+      mode: 'SYNTHETIC_ONLY',
+      authorization: 'HOLD',
+      sellers: [],
+      quotes: [],
+      metrics: {
+        totalQuotes: 0,
+        issuedQuotes: 0,
+      },
+    });
+  });
+
+  // Safe read handlers for Private OS sidebar navigation (Founder/Field RBAC enforced)
+  app.get('/api/staff', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || !['FOUNDER', 'FIELD_LEAD'].includes(user.role)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder or Field Lead access required.' }, 403);
+    }
+    const rows = await db.all(
+      `SELECT id, username, display_name, role, status, email, data_classification, created_at
+       FROM users
+       ORDER BY created_at ASC`
+    );
+    return c.json({ items: rows, staff: rows });
+  });
+
+  app.get('/api/offers', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to read offers.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM offers ORDER BY created_at DESC`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, offers: rows });
+  });
+
+  app.get('/api/expenses', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to read expenses.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db
+            .all(`SELECT * FROM expenses WHERE staff_id = ? ORDER BY created_at DESC`, [user.id])
+            .catch(() => [] as Record<string, unknown>[])
+        : await db
+            .all(`SELECT * FROM expenses ORDER BY created_at DESC`)
+            .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, expenses: rows });
+  });
+
+  app.get('/api/budgets', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || !['FOUNDER', 'FIELD_LEAD'].includes(user.role)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder or Field Lead access required.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM budgets ORDER BY id ASC`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, budgets: rows });
+  });
+
+  app.get('/api/activity', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || !['FOUNDER', 'FIELD_LEAD'].includes(user.role)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder or Field Lead access required.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM operational_events ORDER BY created_at DESC LIMIT 50`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, activity: rows });
+  });
+
+  app.get('/api/feedback', async (c) => {
+    const user = c.get('authUser');
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to read feedback.' }, 403);
+    }
+    const rows =
+      user.role === 'FIELD_AGENT'
+        ? await db
+            .all(`SELECT * FROM feedback WHERE staff_id = ? ORDER BY created_at DESC`, [user.id])
+            .catch(() => [] as Record<string, unknown>[])
+        : await db
+            .all(`SELECT * FROM feedback ORDER BY created_at DESC`)
+            .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, feedback: rows });
+  });
+
+  app.get('/api/engineering', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || !['FOUNDER', 'FIELD_LEAD'].includes(user.role)) {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder or Field Lead access required.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM engineering_tasks ORDER BY created_at DESC`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, tasks: rows });
+  });
+
+  app.get('/api/audit', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, logs: rows });
+  });
+
+  app.get('/api/settings', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const rows = await db
+      .all(`SELECT * FROM system_settings ORDER BY key ASC`)
+      .catch(() => [] as Record<string, unknown>[]);
+    return c.json({ items: rows, settings: rows });
+  });
+
   // Authoritative Orca Bridge endpoints (MACHINE_IDENTITY or FOUNDER only)
   const canAccessOrcaBridge = (user: MappedAccessUser): boolean =>
     user.identityKind === 'MACHINE_IDENTITY' || user.role === 'FOUNDER';
@@ -929,11 +1127,17 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     }
     const rawLimit = Number(c.req.query('limit') ?? '20');
     const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 100) : 20;
+    const rawAfter = c.req.query('after');
+    const parsedAfter = rawAfter !== undefined && rawAfter !== '' ? Number(rawAfter) : null;
+    const afterSeq =
+      parsedAfter !== null && Number.isSafeInteger(parsedAfter) && parsedAfter >= 0
+        ? parsedAfter
+        : null;
     const consumerId = (c.req.query('consumerId') ?? user.username).trim() || user.username;
     const nowIso = new Date().toISOString();
     const leaseExpiresAt = new Date(Date.now() + 60_000).toISOString();
 
-    const rows = await db.all<{
+    type OutboxRow = {
       event_sequence: number;
       id: string;
       event_id: string;
@@ -945,16 +1149,30 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       payload_json: string;
       payload_sha256: string;
       occurred_at: string;
-    }>(
-      `SELECT event_sequence, id, event_id, event_type, record_id, record_revision,
-              environment, evidence_classification, payload_json, payload_sha256, occurred_at
-       FROM orca_outbox
-       WHERE status = 'PENDING'
-          OR (status = 'LEASED' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?)
-       ORDER BY event_sequence ASC
-       LIMIT ?`,
-      [nowIso, limit]
-    );
+    };
+
+    const rows =
+      afterSeq !== null
+        ? await db.all<OutboxRow>(
+            `SELECT event_sequence, id, event_id, event_type, record_id, record_revision,
+                    environment, evidence_classification, payload_json, payload_sha256, occurred_at
+             FROM orca_outbox
+             WHERE (status = 'PENDING' AND event_sequence > ?)
+                OR (status = 'LEASED' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?)
+             ORDER BY event_sequence ASC
+             LIMIT ?`,
+            [afterSeq, nowIso, limit]
+          )
+        : await db.all<OutboxRow>(
+            `SELECT event_sequence, id, event_id, event_type, record_id, record_revision,
+                    environment, evidence_classification, payload_json, payload_sha256, occurred_at
+             FROM orca_outbox
+             WHERE status = 'PENDING'
+                OR (status = 'LEASED' AND lease_expires_at IS NOT NULL AND lease_expires_at <= ?)
+             ORDER BY event_sequence ASC
+             LIMIT ?`,
+            [nowIso, limit]
+          );
 
     if (rows.length > 0) {
       await db.batch(
@@ -998,40 +1216,85 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     if (!parsed.success) {
       return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid ack payload.' }, 400);
     }
-    const row = await db.first<{ id: string; event_sequence: number }>(
-      `SELECT id, event_sequence FROM orca_outbox WHERE event_id = ? LIMIT 1`,
-      [parsed.data.eventId]
-    );
-    if (!row) {
-      return c.json({ code: 'NOT_FOUND', error: 'Outbox event not found.' }, 404);
-    }
     const nowIso = new Date().toISOString();
-    const seq = parsed.data.eventSequence ?? Number(row.event_sequence);
+    // D1 CHECK constraint permits ('PENDING', 'LEASED', 'COMPLETED', 'DEAD_LETTER')
+    const dbStatus = parsed.data.status === 'DEAD_LETTER' ? 'DEAD_LETTER' : 'COMPLETED';
+
+    if ('eventId' in parsed.data) {
+      const row = await db.first<{ id: string; event_sequence: number }>(
+        `SELECT id, event_sequence FROM orca_outbox WHERE event_id = ? LIMIT 1`,
+        [parsed.data.eventId]
+      );
+      if (!row) {
+        return c.json({ code: 'NOT_FOUND', error: 'Outbox event not found.' }, 404);
+      }
+      // Never advance cursor past the acknowledged event's actual sequence
+      const seq = Number(row.event_sequence);
+
+      await db.batch([
+        {
+          sql: `UPDATE orca_outbox
+                SET status = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?
+                WHERE id = ?`,
+          params: [dbStatus, nowIso, row.id],
+        },
+        {
+          sql: `INSERT INTO agent_delivery_checkpoints (consumer_id, last_acked_sequence, last_event_id, last_receipt_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(consumer_id) DO UPDATE SET
+                  last_acked_sequence = MAX(agent_delivery_checkpoints.last_acked_sequence, excluded.last_acked_sequence),
+                  last_event_id = excluded.last_event_id,
+                  last_receipt_at = excluded.last_receipt_at,
+                  updated_at = excluded.updated_at`,
+          params: [parsed.data.consumerId, seq, parsed.data.eventId, nowIso, nowIso],
+        },
+      ]);
+
+      return c.json({
+        acked: true,
+        eventId: parsed.data.eventId,
+        eventSequence: seq,
+        status: dbStatus,
+      });
+    }
+
+    // Batch / cumulative cursor acknowledgement
+    const targetSeq = parsed.data.lastAckedSequence;
+    const latestEligible = await db.first<{ event_sequence: number; event_id: string }>(
+      `SELECT event_sequence, event_id
+       FROM orca_outbox
+       WHERE event_sequence <= ?
+       ORDER BY event_sequence DESC
+       LIMIT 1`,
+      [targetSeq]
+    );
+    const effectiveSeq = latestEligible ? Number(latestEligible.event_sequence) : 0;
+    const resolvedLastEventId = parsed.data.lastEventId ?? latestEligible?.event_id ?? null;
 
     await db.batch([
       {
         sql: `UPDATE orca_outbox
               SET status = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?
-              WHERE id = ?`,
-        params: [parsed.data.status, nowIso, row.id],
+              WHERE event_sequence <= ? AND status IN ('PENDING', 'LEASED')`,
+        params: [dbStatus, nowIso, effectiveSeq],
       },
       {
         sql: `INSERT INTO agent_delivery_checkpoints (consumer_id, last_acked_sequence, last_event_id, last_receipt_at, updated_at)
               VALUES (?, ?, ?, ?, ?)
               ON CONFLICT(consumer_id) DO UPDATE SET
                 last_acked_sequence = MAX(agent_delivery_checkpoints.last_acked_sequence, excluded.last_acked_sequence),
-                last_event_id = excluded.last_event_id,
+                last_event_id = COALESCE(excluded.last_event_id, agent_delivery_checkpoints.last_event_id),
                 last_receipt_at = excluded.last_receipt_at,
                 updated_at = excluded.updated_at`,
-        params: [parsed.data.consumerId, seq, parsed.data.eventId, nowIso, nowIso],
+        params: [parsed.data.consumerId, effectiveSeq, resolvedLastEventId, nowIso, nowIso],
       },
     ]);
 
     return c.json({
       acked: true,
-      eventId: parsed.data.eventId,
-      eventSequence: seq,
-      status: parsed.data.status,
+      lastAckedSequence: effectiveSeq,
+      lastEventId: resolvedLastEventId,
+      status: dbStatus,
     });
   });
 

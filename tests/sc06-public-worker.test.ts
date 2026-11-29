@@ -21,6 +21,8 @@ describe('sadecbloom-public Worker (parallel public showcase)', () => {
     const env = createMockEnv('deadbeef1234');
     const health = await publicWorker.fetch(new Request('https://sadecbloom-public.example/api/health'), env);
     expect(health.status).toBe(200);
+    expect(health.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+    expect(health.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
     const healthJson = (await health.json()) as { ok: boolean; service: string };
     expect(healthJson.ok).toBe(true);
     expect(healthJson.service).toBe('sadecbloom-public');
@@ -37,6 +39,8 @@ describe('sadecbloom-public Worker (parallel public showcase)', () => {
     for (const p of ['/', '/chu-vua', '/pricing', '/llms.txt']) {
       const res = await publicWorker.fetch(new Request(`https://sadecbloom-public.example${p}`), env);
       expect(res.status).toBe(200);
+      expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+      expect(res.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
     }
   });
 
