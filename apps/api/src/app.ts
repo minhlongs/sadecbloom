@@ -499,6 +499,20 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       if (!resolved.ok) {
         return c.json({ code: resolved.code, error: resolved.error }, resolved.status);
       }
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
+        const origin = c.req.header('origin');
+        if (origin) {
+          const expectedOrigin = new URL(c.req.url).origin;
+          if (origin !== expectedOrigin) {
+            return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin state-changing request rejected.' }, 403);
+          }
+        }
+        const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+        const hasCustomHeader = Boolean(c.req.header('x-csrf-token') || c.req.header('x-requested-with'));
+        if (!contentType.includes('application/json') && !hasCustomHeader) {
+          return c.json({ code: 'CSRF_HEADER_REQUIRED', error: 'JSON Content-Type or CSRF header required.' }, 403);
+        }
+      }
       c.set('user', {
         id: resolved.user.id,
         username: resolved.user.username,

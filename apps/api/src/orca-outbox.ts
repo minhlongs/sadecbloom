@@ -167,8 +167,8 @@ export function getFieldCaptureControl(db: LocalSqliteDb): FieldCaptureControlSt
     };
   } catch {
     return {
-      fieldCaptureSuspended: false,
-      suspendedReason: '',
+      fieldCaptureSuspended: true,
+      suspendedReason: 'FIELD_CONTROL_DB_ERROR',
       updatedBy: null,
       updatedAt: null,
     };
@@ -259,7 +259,7 @@ export function registerOrcaOutboxRoutes(
       const tsNum = Number(ts);
       if (Number.isFinite(tsNum) && Math.abs(Date.now() - tsNum) <= 5 * 60 * 1000) {
         const canonical = `v1:${ts}:${c.req.method}:${c.req.path}:${rawBody}`;
-        if (secrets.some((secret) => verifyHmac(canonical, secret, sig))) {
+        if (secrets.some((secret) => verifyHmac(canonical, sig, secret))) {
           return null;
         }
       }
