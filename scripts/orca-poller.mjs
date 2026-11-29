@@ -293,8 +293,6 @@ export async function pollOnce(config, checkpoint) {
     lastHeartbeatAt: new Date().toISOString(),
   };
 
-  saveCheckpointAtomic(config.checkpointPath, nextCheckpoint);
-
   const stats = computeLatencyStats(nextCheckpoint.latencySamplesMs);
   const consumerId = process.env.ORCA_CONSUMER_ID || 'orca-poller';
   const ackUrl = `${baseUrl}/api/agent/v1/ack`;
@@ -323,6 +321,8 @@ export async function pollOnce(config, checkpoint) {
       throw new Error(`ack_http_${ackRes.status}:${evt.eventId}`);
     }
   }
+
+  saveCheckpointAtomic(config.checkpointPath, nextCheckpoint);
 
   logLine('info', 'poll_cycle_complete', {
     cursor: nextCheckpoint.cursor,
