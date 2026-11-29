@@ -1030,10 +1030,17 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       );
 
       if (d.assignmentId) {
-        db.run(
-          `UPDATE assignments SET status = 'SUBMITTED', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), version = version + 1 WHERE id = ?`,
-          [d.assignmentId]
-        );
+        if (user.role === 'FIELD_AGENT') {
+          db.run(
+            `UPDATE assignments SET status = 'SUBMITTED', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), version = version + 1 WHERE id = ? AND lead_id = ? AND staff_id = ?`,
+            [d.assignmentId, d.leadId, user.id]
+          );
+        } else {
+          db.run(
+            `UPDATE assignments SET status = 'SUBMITTED', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), version = version + 1 WHERE id = ? AND lead_id = ?`,
+            [d.assignmentId, d.leadId]
+          );
+        }
       }
 
       if (d.idempotencyKey) {

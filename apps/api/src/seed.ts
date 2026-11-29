@@ -8,11 +8,14 @@ import { seedRevOpsData } from './revops-seed.js';
 import { seedSellerData } from './seller-seed.js';
 
 export function seedDatabase(db: LocalSqliteDb): void {
-  const founderPass = hashPassword('Founder@2026!');
-  const leadPass = hashPassword('FieldLead@2026!');
-  const agentPass = hashPassword('FieldAgent@2026!');
-  const auditorPass = hashPassword('Auditor@2026!');
-  const engPass = hashPassword('EngAgent@2026!');
+  if (process.env.SADECBLOOM_ENV === 'production' || process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to seed local synthetic credentials in production environment.');
+  }
+  const founderPass = hashPassword(process.env.SEED_FOUNDER_PASSWORD ?? 'Founder@2026!');
+  const leadPass = hashPassword(process.env.SEED_LEAD_PASSWORD ?? 'FieldLead@2026!');
+  const agentPass = hashPassword(process.env.SEED_AGENT_PASSWORD ?? 'FieldAgent@2026!');
+  const auditorPass = hashPassword(process.env.SEED_AUDITOR_PASSWORD ?? 'Auditor@2026!');
+  const engPass = hashPassword(process.env.SEED_ENG_PASSWORD ?? 'EngAgent@2026!');
 
   const users = [
     ['usr_founder', 'founder', 'Founder SaDecBloom (Local)', 'FOUNDER', 'ACTIVE', founderPass.hash, founderPass.salt, 'INTERNAL_OPERATIONAL'],

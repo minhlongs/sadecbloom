@@ -10,8 +10,8 @@ export interface SessionUser {
 }
 
 export function LoginPage({ onLogin }: { onLogin: (user: SessionUser) => void }) {
-  const [username, setUsername] = useState('founder');
-  const [password, setPassword] = useState('Founder@2026!');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

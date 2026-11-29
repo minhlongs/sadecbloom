@@ -569,8 +569,27 @@ export function registerRevOpsRoutes(app: Hono<AppEnv>, db: LocalSqliteDb): void
       return c.json({ error: 'Dữ liệu hoạt động bán hàng không hợp lệ.', details: parsed.error.flatten() }, 400);
     }
     const d = parsed.data;
-    if (user.role === 'FIELD_AGENT' && d.ownerId !== user.id) {
-      return c.json({ error: 'Nhân sự không được gán hoạt động cho người khác.' }, 403);
+    if (user.role === 'FIELD_AGENT') {
+      if (d.ownerId !== user.id) {
+        return c.json({ error: 'Nhân sự không được gán hoạt động cho người khác.' }, 403);
+      }
+      if (d.opportunityId) {
+        const opp = db.get<{ id: string; owner_id: string }>(
+          `SELECT id, owner_id FROM opportunities WHERE id = ?`,
+          [d.opportunityId]
+        );
+        if (!opp || opp.owner_id !== user.id) {
+          return c.json({ error: 'Nhân sự không có quyền cập nhật cơ hội bán hàng này.' }, 403);
+        }
+      } else {
+        const assigned = db.get<{ id: string }>(
+          `SELECT id FROM assignments WHERE lead_id = ? AND staff_id = ? LIMIT 1`,
+          [d.leadId, user.id]
+        );
+        if (!assigned) {
+          return c.json({ error: 'Nhân sự chỉ được ghi nhận hoạt động cho vựa được phân công.' }, 403);
+        }
+      }
     }
     const id = newId('act');
 
