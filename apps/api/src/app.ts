@@ -23,6 +23,12 @@ import {
 } from './orca-bridge.js';
 import { registerRevOpsRoutes } from './revops-routes.js';
 import { registerSellerRoutes } from './seller-routes.js';
+import { verifyCfAccessJwt, resolveAccessUser, type CfAccessConfig } from './cf-access.js';
+import {
+  enqueueOutboxEvent,
+  getFieldCaptureControl,
+  registerOrcaOutboxRoutes,
+} from './orca-outbox.js';
 import {
   LoginSchema,
   CreateStaffSchema,
@@ -62,6 +68,10 @@ type AppEnv = {
 export interface CreateAppOptions {
   db: LocalSqliteDb;
   gitSha?: string;
+  env?: string;
+  cfAccess?: CfAccessConfig;
+  orcaServiceToken?: string;
+  allowLocalLoginInPilot?: boolean;
   orcaCallbackSecret?: string;
   orcaCallbackSecretPrevious?: string;
   handoffDir?: string;
@@ -71,6 +81,7 @@ export interface CreateAppOptions {
 
 export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   const { db } = opts;
+  const getRuntimeEnv = (): string => opts.env ?? process.env.SADECBLOOM_ENV ?? 'local_synthetic';
   const gitSha = opts.gitSha ?? process.env.GIT_SHA ?? '095113768993d196775e112bd4480cfcdf1d5852';
   const orcaCallbackSecret = opts.orcaCallbackSecret ?? process.env.ORCA_CALLBACK_SECRET ?? '';
   const orcaCallbackSecretPrevious =
@@ -84,6 +95,26 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   const dummyHash = hashPassword('dummy-enumeration-guard-password', dummySalt).hash;
 
   const app = new Hono<AppEnv>();
+
+  // Private pilot route lockdown middleware
+  app.use('/api/*', async (c, next) => {
+    if (getRuntimeEnv() === 'private_pilot') {
+      const reqPath = c.req.path;
+      if (reqPath.startsWith('/api/seller/')) {
+        return c.json(
+          { code: 'PRIVATE_PILOT_LOCKED', error: 'Seller routes are locked in private_pilot mode.' },
+          403
+        );
+      }
+      if (reqPath.startsWith('/api/public/') && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
+        return c.json(
+          { code: 'PRIVATE_PILOT_LOCKED', error: 'Public state-changing routes are locked in private_pilot mode.' },
+          403
+        );
+      }
+    }
+    return next();
+  });
 
   // Security headers middleware
   app.use('*', async (c, next) => {
@@ -141,6 +172,15 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
 
   // --- Auth Routes ---
   app.post('/api/auth/login', async (c) => {
+    if (getRuntimeEnv() === 'private_pilot' && !opts.allowLocalLoginInPilot) {
+      return c.json(
+        {
+          code: 'PRIVATE_PILOT_LOCKED',
+          error: 'Synthetic password login is disabled in private_pilot mode. Authenticate via Cloudflare Access.',
+        },
+        403
+      );
+    }
     const body = await c.req.json().catch(() => null);
     const parsed = LoginSchema.safeParse(body);
     if (!parsed.success) {
@@ -237,6 +277,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     setCookie(c, 'sb_session', rawToken, {
       httpOnly: true,
       sameSite: 'Lax',
+      secure: getRuntimeEnv() === 'private_pilot' || getRuntimeEnv() === 'production',
       path: '/',
       maxAge: 12 * 60 * 60,
     });
@@ -435,10 +476,40 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       reqPath === '/api/auth/login' ||
       reqPath === '/api/auth/logout' ||
       reqPath === '/api/orca/callback' ||
+      reqPath === '/api/orca/outbox/claim' ||
+      reqPath.startsWith('/api/agent/v1/') ||
       reqPath.startsWith('/api/public/') ||
       reqPath.startsWith('/api/seller/')
     ) {
       return next();
+    }
+
+    const cfAccessHeader = c.req.header('cf-access-jwt-assertion');
+    const isPrivatePilot = getRuntimeEnv() === 'private_pilot';
+    if (cfAccessHeader || (isPrivatePilot && !opts.allowLocalLoginInPilot)) {
+      const cfConfig: CfAccessConfig = opts.cfAccess ?? {
+        teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN,
+        audience: process.env.CF_ACCESS_AUD,
+      };
+      const verified = await verifyCfAccessJwt(cfAccessHeader, cfConfig);
+      if (!verified.ok) {
+        return c.json({ code: verified.code, error: verified.error }, verified.status);
+      }
+      const resolved = resolveAccessUser(db, verified.claims.email);
+      if (!resolved.ok) {
+        return c.json({ code: resolved.code, error: resolved.error }, resolved.status);
+      }
+      c.set('user', {
+        id: resolved.user.id,
+        username: resolved.user.username,
+        displayName: resolved.user.displayName,
+        role: resolved.user.role,
+        status: resolved.user.status,
+        csrfToken: 'cf-access-stateless',
+        sessionId: `cf_${resolved.user.id}`,
+      });
+      await next();
+      return;
     }
 
     const cookieToken = getCookie(c, 'sb_session');
@@ -932,6 +1003,17 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   app.post('/api/interviews', async (c) => {
     const denied = requireRoles(c, ['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT']);
     if (denied) return denied;
+    const captureControl = getFieldCaptureControl(db);
+    if (captureControl.fieldCaptureSuspended) {
+      return c.json(
+        {
+          code: 'FIELD_CAPTURE_SUSPENDED',
+          error: 'Thu thập phỏng vấn thực địa đang tạm dừng bởi Founder.',
+          reason: captureControl.suspendedReason,
+        },
+        503
+      );
+    }
     const user = c.get('user');
     const parsed = CreateInterviewSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
@@ -1068,6 +1150,28 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
         body: `${user.displayName} đã nộp phỏng vấn cho ${lead.organization_name}.`,
         entityType: 'INTERVIEW',
         entityId: id,
+      });
+
+      enqueueOutboxEvent(db, {
+        eventId: `evt_${id}_v1`,
+        eventType: 'FIELD_INTERVIEW_SUBMITTED',
+        recordId: id,
+        recordRevision: 1,
+        environment: getRuntimeEnv(),
+        evidenceClassification: lead.data_classification,
+        payload: {
+          interviewId: id,
+          evidenceId,
+          leadId: d.leadId,
+          method: d.method,
+          durationMinutes: d.durationMinutes,
+          completed: d.completed,
+          isFollowUp: d.isFollowUp,
+          topThreePain: d.topThreePain,
+          wtpCategory: d.wtpCategory,
+          offerTested: d.offerTested,
+          reviewStatus: 'SUBMITTED',
+        },
       });
     });
 
@@ -1778,6 +1882,23 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
 
   // Offer C — Buyer Internal Quote Comparison Tool (SYNTHETIC_ONLY)
   registerBuyerCompareRoutes(app as unknown as Hono<{ Variables: Record<string, unknown> }>, db);
+
+  // SC06 — Orca Outbox, Agent Evidence API, and Field Pilot Kill Switch
+  const resolvedCfAccess = opts.cfAccess ?? (
+    process.env.CF_ACCESS_TEAM_DOMAIN || process.env.CF_ACCESS_AUD
+      ? {
+          teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN,
+          audience: process.env.CF_ACCESS_AUD,
+        }
+      : undefined
+  );
+  registerOrcaOutboxRoutes(app as unknown as Hono<{ Variables: Record<string, unknown> }>, {
+    db,
+    orcaServiceToken: opts.orcaServiceToken,
+    orcaCallbackSecret,
+    orcaCallbackSecretPrevious,
+    cfAccess: resolvedCfAccess,
+  });
 
   return app;
 }

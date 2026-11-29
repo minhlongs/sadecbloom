@@ -40,28 +40,35 @@ export function computeLandedCostVnd(quantity: number, unitPriceVnd: number, shi
 }
 
 export function registerBuyerCompareRoutes(app: Hono<{ Variables: Record<string, unknown> }>, db: LocalSqliteDb): void {
-  // Seed one default synthetic comparison sheet if empty
-  const existing = db.get<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM buyer_comparison_sheets`);
-  if ((existing?.cnt ?? 0) === 0) {
-    const sheetId = 'sheet_synth_demo_01';
-    db.run(
-      `INSERT OR IGNORE INTO buyer_comparison_sheets (id, project_name, project_area, notes, data_classification)
-       VALUES (?, 'Dự án Cảnh quan Mẫu — Công viên Khu Đô Thị (Giả lập)', 'TP.HCM / Đồng Nai', 'Dữ liệu giả lập để minh họa so sánh báo giá nội bộ nhà thầu tự thu thập.', 'SYNTHETIC_ONLY')`,
-      [sheetId],
-    );
-    const seedLines: Array<[string, string, number, number, string, number, string, number, number]> = [
-      ['Báo giá tự thu thập #1 (Vựa A — Giả lập)', 'Cúc mâm xôi vàng', 50, 60, 'Chậu C12', 600, 'cặp', 170_000, 3_500_000],
-      ['Báo giá tự thu thập #2 (Vựa B — Giả lập)', 'Cúc mâm xôi vàng', 50, 60, 'Chậu C12', 600, 'cặp', 175_000, 1_800_000],
-      ['Báo giá tự thu thập #3 (Vựa C — Giả lập)', 'Bàng Đài Loan công trình', 350, 120, 'Bầu 60cm', 40, 'cây', 850_000, 4_000_000],
-    ];
-    for (const [src, plant, h, c, pot, qty, unit, price, ship] of seedLines) {
-      const { landedTotalVnd, landedUnitVnd } = computeLandedCostVnd(qty, price, ship);
-      db.run(
-        `INSERT OR IGNORE INTO buyer_comparison_lines
-         (id, sheet_id, source_label, source_type, plant_name, height_cm, canopy_cm, pot_spec, quantity, trading_unit, unit_price_vnd, shipping_fee_vnd, landed_total_vnd, landed_unit_vnd, data_classification)
-         VALUES (?, ?, ?, 'SYNTHETIC_FIXTURE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SYNTHETIC_ONLY')`,
-        [crypto.randomUUID(), sheetId, src, plant, h, c, pot, qty, unit, price, ship, landedTotalVnd, landedUnitVnd],
-      );
+  // Seed one default synthetic comparison sheet if empty (guarded for empty/read-only/private_pilot init)
+  const runtimeEnv = process.env.SADECBLOOM_ENV ?? 'local_synthetic';
+  if (runtimeEnv !== 'private_pilot' && runtimeEnv !== 'production') {
+    try {
+      const existing = db.get<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM buyer_comparison_sheets`);
+      if ((existing?.cnt ?? 0) === 0) {
+        const sheetId = 'sheet_synth_demo_01';
+        db.run(
+          `INSERT OR IGNORE INTO buyer_comparison_sheets (id, project_name, project_area, notes, data_classification)
+           VALUES (?, 'Dự án Cảnh quan Mẫu — Công viên Khu Đô Thị (Giả lập)', 'TP.HCM / Đồng Nai', 'Dữ liệu giả lập để minh họa so sánh báo giá nội bộ nhà thầu tự thu thập.', 'SYNTHETIC_ONLY')`,
+          [sheetId],
+        );
+        const seedLines: Array<[string, string, number, number, string, number, string, number, number]> = [
+          ['Báo giá tự thu thập #1 (Vựa A — Giả lập)', 'Cúc mâm xôi vàng', 50, 60, 'Chậu C12', 600, 'cặp', 170_000, 3_500_000],
+          ['Báo giá tự thu thập #2 (Vựa B — Giả lập)', 'Cúc mâm xôi vàng', 50, 60, 'Chậu C12', 600, 'cặp', 175_000, 1_800_000],
+          ['Báo giá tự thu thập #3 (Vựa C — Giả lập)', 'Bàng Đài Loan công trình', 350, 120, 'Bầu 60cm', 40, 'cây', 850_000, 4_000_000],
+        ];
+        for (const [src, plant, h, c, pot, qty, unit, price, ship] of seedLines) {
+          const { landedTotalVnd, landedUnitVnd } = computeLandedCostVnd(qty, price, ship);
+          db.run(
+            `INSERT OR IGNORE INTO buyer_comparison_lines
+             (id, sheet_id, source_label, source_type, plant_name, height_cm, canopy_cm, pot_spec, quantity, trading_unit, unit_price_vnd, shipping_fee_vnd, landed_total_vnd, landed_unit_vnd, data_classification)
+             VALUES (?, ?, ?, 'SYNTHETIC_FIXTURE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SYNTHETIC_ONLY')`,
+            [crypto.randomUUID(), sheetId, src, plant, h, c, pot, qty, unit, price, ship, landedTotalVnd, landedUnitVnd],
+          );
+        }
+      }
+    } catch {
+      // Ignore startup seed failure on unmigrated/read-only DB
     }
   }
 
