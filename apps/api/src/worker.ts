@@ -25,7 +25,13 @@ const BLOCKED_COMMERCIAL_SPA_PREFIXES = [
 ] as const;
 
 export function isBlockedCommercialSpaPath(pathname: string): boolean {
-  const normalized = pathname.toLowerCase();
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return true;
+  }
+  const normalized = decoded.replace(/\/+/g, '/').toLowerCase();
   return BLOCKED_COMMERCIAL_SPA_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
   );

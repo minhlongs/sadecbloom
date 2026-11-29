@@ -245,6 +245,30 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     }
 
     c.set('authUser', resolved.user);
+
+    // CSRF protection for state-changing HUMAN_IDENTITY requests
+    const method = c.req.method.toUpperCase();
+    if (
+      resolved.user.identityKind === 'HUMAN_IDENTITY' &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(method)
+    ) {
+      const origin = c.req.header('origin');
+      if (origin) {
+        const expectedOrigin = new URL(c.req.url).origin;
+        if (origin !== expectedOrigin) {
+          return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin mutation rejected.' }, 403);
+        }
+      }
+      const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+      const hasCustomHeader = Boolean(c.req.header('x-csrf-token') || c.req.header('x-requested-with'));
+      if (!contentType.includes('application/json') && !hasCustomHeader) {
+        return c.json(
+          { code: 'CSRF_HEADER_REQUIRED', error: 'JSON content-type or custom CSRF header required.' },
+          403
+        );
+      }
+    }
+
     return next();
   });
 
@@ -328,8 +352,11 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
   // Leads (row-isolated for FIELD_AGENT)
   app.get('/api/leads', async (c) => {
     const user = c.get('authUser');
-    if (user.identityKind !== 'HUMAN_IDENTITY') {
-      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot access human leads endpoint.' }, 403);
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to access leads.' }, 403);
     }
     const rows =
       user.role === 'FIELD_AGENT'
@@ -398,8 +425,11 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
   // Assignments (row-isolated for FIELD_AGENT)
   app.get('/api/assignments', async (c) => {
     const user = c.get('authUser');
-    if (user.identityKind !== 'HUMAN_IDENTITY') {
-      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot access assignments.' }, 403);
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to access assignments.' }, 403);
     }
     const rows =
       user.role === 'FIELD_AGENT'
@@ -444,6 +474,15 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     if (!parsed.success) {
       return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid assignment status payload.' }, 400);
     }
+    if (
+      user.role === 'FIELD_AGENT' &&
+      !['ACCEPTED', 'IN_PROGRESS', 'SUBMITTED'].includes(parsed.data.status)
+    ) {
+      return c.json(
+        { code: 'FORBIDDEN', error: 'Field agents cannot approve, reject, or cancel assignments.' },
+        403
+      );
+    }
     const nowIso = new Date().toISOString();
     await db.run(
       `UPDATE assignments
@@ -457,8 +496,11 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
   // Interviews (row-isolated for FIELD_AGENT; atomic D1 batch + scoped idempotency + kill-switch)
   app.get('/api/interviews', async (c) => {
     const user = c.get('authUser');
-    if (user.identityKind !== 'HUMAN_IDENTITY') {
-      return c.json({ code: 'FORBIDDEN', error: 'Machine identity cannot read interviews directly.' }, 403);
+    if (
+      user.identityKind !== 'HUMAN_IDENTITY' ||
+      !['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT'].includes(user.role)
+    ) {
+      return c.json({ code: 'FORBIDDEN', error: 'Insufficient permissions to read interviews.' }, 403);
     }
     const rows =
       user.role === 'FIELD_AGENT'
