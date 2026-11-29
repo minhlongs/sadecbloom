@@ -821,17 +821,60 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
           `SELECT field_capture_suspended, suspended_reason FROM field_pilot_controls WHERE control_key = 'default' LIMIT 1`
         ),
       ]);
+    const leadsCount = Number(leadsCnt?.cnt ?? 0);
+    const assignmentsCount = Number(assignmentsCnt?.cnt ?? 0);
+    const interviewsCount = Number(interviewsCnt?.cnt ?? 0);
+    const evidenceCount = Number(evidenceCnt?.cnt ?? 0);
+    const pendingOutboxCount = Number(pendingOutboxCnt?.cnt ?? 0);
+    const nowIso = new Date().toISOString();
+
     return c.json({
       env: runtimeEnv,
       counts: {
-        leads: Number(leadsCnt?.cnt ?? 0),
-        assignments: Number(assignmentsCnt?.cnt ?? 0),
-        interviews: Number(interviewsCnt?.cnt ?? 0),
-        evidence: Number(evidenceCnt?.cnt ?? 0),
-        pendingOutboxEvents: Number(pendingOutboxCnt?.cnt ?? 0),
+        leads: leadsCount,
+        assignments: assignmentsCount,
+        interviews: interviewsCount,
+        evidence: evidenceCount,
+        pendingOutboxEvents: pendingOutboxCount,
       },
       fieldCaptureSuspended: control ? control.field_capture_suspended !== 0 : true,
       suspendedReason: control?.suspended_reason ?? '',
+      actualMetrics: {
+        independentInterviews: 0,
+        verifiedInterviews: 0,
+        credibleWtpCount: 0,
+        loiCount: 0,
+      },
+      syntheticMetrics: {
+        independentInterviews: interviewsCount,
+        verifiedInterviews: evidenceCount,
+        credibleWtpCount: 0,
+        loiCount: 0,
+      },
+      g1Progress: {
+        targetInterviews: 30,
+        targetPainWtp: 10,
+        actualInterviews: 0,
+        actualCredibleWtp: 0,
+        computedEligible: false,
+      },
+      operations: {
+        leadsTotal: leadsCount,
+        assignmentsActive: assignmentsCount,
+        evidencePendingReview: evidenceCount,
+        outboxPending: pendingOutboxCount,
+      },
+      finance: {
+        budgetAuthorizedVnd: 1_000_000,
+        expensesPendingVnd: 0,
+        expensesApprovedUnpaidVnd: 0,
+        expensesPaidVnd: 0,
+        remainingAuthorizedVnd: 1_000_000,
+      },
+      sync: {
+        latestEventSeq: pendingOutboxCount,
+        lastSyncAt: nowIso,
+      },
     });
   });
 
@@ -845,7 +888,7 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
        FROM gate_reviews
        ORDER BY gate_code ASC`
     );
-    return c.json({ gates });
+    return c.json({ items: gates, gates });
   });
 
   app.get('/api/approvals', async (c) => {
@@ -858,7 +901,21 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
        FROM founder_decisions
        ORDER BY decision_code ASC`
     );
-    return c.json({ approvals });
+    return c.json({ items: approvals, approvals });
+  });
+
+  app.get('/api/events', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder read-only access required.' }, 403);
+    }
+    const items = await db.all(
+      `SELECT event_sequence as seq, event_type as action, record_id as summary, created_at
+       FROM orca_outbox
+       ORDER BY event_sequence DESC
+       LIMIT 25`
+    );
+    return c.json({ items });
   });
 
   // Authoritative Orca Bridge endpoints (MACHINE_IDENTITY or FOUNDER only)
