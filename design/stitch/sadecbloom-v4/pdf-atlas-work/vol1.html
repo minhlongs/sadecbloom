@@ -1,0 +1,2908 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>
+    @page { size: A4 portrait; margin: 14mm 14mm 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #141A16; background: #FFFFFF; margin: 0; font-size: 10.5pt; line-height: 1.45; }
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: #00361E; margin: 0 0 8px 0; }
+    .cover { height: 265mm; display: flex; flex-direction: column; justify-content: space-between; background: #F9F8F4; border: 1px solid #EAE7DF; padding: 24mm 18mm; page-break-after: always; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 8.5pt; font-weight: 600; background: #E9F0E8; color: #00361E; }
+    .pill-ok { background: #E9F0E8; color: #1B4D32; }
+    .pill-warn { background: #FBF7EE; color: #8C6A3E; }
+    .page-break { page-break-after: always; }
+    .screen-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid #1B4D32; padding-bottom: 6px; margin-bottom: 10px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .meta-box { background: #F9F8F4; border: 1px solid #EAE7DF; padding: 6px 8px; border-radius: 6px; font-size: 8.5pt; }
+    .meta-box strong { display: block; color: #5A665D; font-size: 7.5pt; text-transform: uppercase; }
+    .shot-frame { border: 1px solid #EAE7DF; border-radius: 8px; overflow: hidden; background: #FAF9F6; text-align: center; padding: 6px; }
+    .shot-frame img { max-width: 100%; max-height: 205mm; object-fit: contain; object-position: top; display: block; margin: 0 auto; }
+    .shot-frame.mobile img { max-width: 92mm; max-height: 205mm; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    th, td { border: 1px solid #EAE7DF; padding: 5px 7px; text-align: left; }
+    th { background: #F2F0E8; color: #141A16; }
+    code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 8.5pt; background: #F2F0E8; padding: 1px 4px; border-radius: 3px; }
+  </style></head><body>
+  <section class="cover">
+    <div>
+      <span class="pill">TẬP 1 / 2 · FULL UI/UX VISUAL ATLAS</span>
+      <h1 style="font-size: 30pt; margin-top: 14mm; line-height: 1.15;">SaDecBloom B2B<br/>Hồ Sơ Kiểm Toán Trực Quan<br/>Toàn Dự Án (77 Màn Hình)</h1>
+      <p style="font-size: 12pt; color: #5A665D; max-width: 145mm; margin-top: 8mm;">
+        Tài liệu đối chiếu hình ảnh toàn trang (Full-Page) ở cả 2 khung hình chuẩn Desktop 1440×900 và Mobile 390×844 cho toàn bộ 77 màn hình thực tế thuộc hệ thống Zen Design OS v4.0 (Google Stitch Botanical Editorial & Trade System).
+      </p>
+    </div>
+    <div style="border-top: 1px solid #EAE7DF; padding-top: 10mm; font-size: 9.5pt; color: #5A665D;">
+      <div><strong>Dự án:</strong> SaDecBloom B2B (Làng hoa Sa Đéc, Đồng Tháp)</div>
+      <div><strong>Tổng số màn hình kiểm toán:</strong> 77 màn hình (154 ảnh chụp Full-Page)</div>
+      <div><strong>Kết quả kiểm chứng tự động:</strong> Overflows: 0 · Broken Images: 0 · Page Errors: 0</div>
+      <div><strong>Build Assets:</strong> <code>AdminPages-CXSShJh1.js, AsyncActionButton-Cbyb1wDm.js, BuyerComparePage-CeJl_ESD.js, FieldPages-CBYRIDG5.js, LoginPage-ekJlXuTO.js, MarketingAdminPages-Bf21Le19.js, PublicQuotePage-DQrODzv0.js, PublicSubPages-BmEA8YJb.js, RevOpsPages-DWv5stnQ.js, SellerApp-DEySeA9W.js, StitchSellerPage-gHEdZ4gH.js, index-CUGVaiaD.css, index-Cyh7PBie.js, vendor-react-D--CcyrK.js</code></div>
+      <div><strong>Thời điểm xuất:</strong> 2026-11-29T10:36:47.370Z</div>
+    </div>
+  </section>
+
+  <section class="page-break">
+    <h2>Mục Lục Tổng Hợp 77 Màn Hình</h2>
+    <p style="font-size: 9pt; color: #5A665D; margin-bottom: 8px;">Mỗi màn hình được trình bày trên 2 trang liên tiếp: Trang lẻ là ảnh chụp Desktop 1440×900 toàn trang kèm thông số DOM; Trang chẵn là ảnh chụp Mobile 390×844 toàn trang.</p>
+    <table>
+      <thead><tr><th>#</th><th>Route</th><th>Phân hệ (Batch)</th><th>Stitch Ref</th><th>Desktop 1440</th><th>Mobile 390</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>/</code></td><td>Batch 1 - Public Website</td><td><code>97f3ac3f</code></td><td>PASS (2955px)</td><td>PASS (5058px)</td></tr><tr><td>2</td><td><code>/chu-vua</code></td><td>Batch 1 - Public Website</td><td><code>4f29d573</code></td><td>PASS (3660px)</td><td>PASS (5441px)</td></tr><tr><td>3</td><td><code>/nha-thau</code></td><td>Batch 1 - Public Website</td><td><code>8a17a678</code></td><td>PASS (3022px)</td><td>PASS (5006px)</td></tr><tr><td>4</td><td><code>/cach-hoat-dong</code></td><td>Batch 1 - Public Website</td><td><code>d17d1e3a</code></td><td>PASS (3397px)</td><td>PASS (5623px)</td></tr><tr><td>5</td><td><code>/bao-gia-mau</code></td><td>Batch 1 - Public Website</td><td><code>d17d1e3a</code></td><td>PASS (1228px)</td><td>PASS (2645px)</td></tr><tr><td>6</td><td><code>/dang-ky-thu-nghiem</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (1868px)</td><td>PASS (2610px)</td></tr><tr><td>7</td><td><code>/kien-thuc</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (1697px)</td><td>PASS (3218px)</td></tr><tr><td>8</td><td><code>/kien-thuc/:slug</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (1234px)</td><td>PASS (1928px)</td></tr><tr><td>9</td><td><code>/ve-chung-toi</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (900px)</td><td>PASS (1405px)</td></tr><tr><td>10</td><td><code>/lien-he</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (992px)</td><td>PASS (1441px)</td></tr><tr><td>11</td><td><code>/bao-mat</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (1022px)</td><td>PASS (1543px)</td></tr><tr><td>12</td><td><code>/dieu-khoan</code></td><td>Batch 1 - Public Website</td><td><code>90e475fb</code></td><td>PASS (904px)</td><td>PASS (1425px)</td></tr><tr><td>13</td><td><code>/login</code></td><td>Batch 2 - Auth &amp; Shell</td><td><code>1c3119b9</code></td><td>PASS (900px)</td><td>PASS (985px)</td></tr><tr><td>14</td><td><code>/admin/overview</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (1580px)</td><td>PASS (4553px)</td></tr><tr><td>15</td><td><code>/admin/marketing/overview</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (1379px)</td></tr><tr><td>16</td><td><code>/admin/marketing/leads</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>17</td><td><code>/admin/marketing/campaigns</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (1695px)</td></tr><tr><td>18</td><td><code>/admin/marketing/content</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (1696px)</td><td>PASS (4843px)</td></tr><tr><td>19</td><td><code>/admin/marketing/seo</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (2092px)</td></tr><tr><td>20</td><td><code>/admin/marketing/experiments</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (1660px)</td></tr><tr><td>21</td><td><code>/admin/marketing/referrals</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (1117px)</td></tr><tr><td>22</td><td><code>/admin/marketing/analytics</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (900px)</td><td>PASS (904px)</td></tr><tr><td>23</td><td><code>/admin/marketing/budget</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (901px)</td><td>PASS (1812px)</td></tr><tr><td>24</td><td><code>/admin/marketing/approvals</code></td><td>Batch 4 - Marketing OS</td><td><code>a480ae0e</code></td><td>PASS (1084px)</td><td>PASS (2563px)</td></tr><tr><td>25</td><td><code>/admin/staff</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1532px)</td></tr><tr><td>26</td><td><code>/admin/leads</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1267px)</td></tr><tr><td>27</td><td><code>/admin/assignments</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>28</td><td><code>/admin/interviews</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1573px)</td></tr><tr><td>29</td><td><code>/admin/evidence</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1883px)</td></tr><tr><td>30</td><td><code>/admin/offers</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1053px)</td></tr><tr><td>31</td><td><code>/admin/expenses</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>32</td><td><code>/admin/budgets</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1138px)</td></tr><tr><td>33</td><td><code>/admin/gates</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (1652px)</td></tr><tr><td>34</td><td><code>/admin/approvals</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (1610px)</td><td>PASS (2755px)</td></tr><tr><td>35</td><td><code>/admin/activity</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (3107px)</td><td>PASS (6756px)</td></tr><tr><td>36</td><td><code>/admin/feedback</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>37</td><td><code>/admin/engineering</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>38</td><td><code>/admin/audit</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (3781px)</td><td>PASS (5871px)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="page-break">
+    <h2>Mục Lục Tổng Hợp (Tiếp theo)</h2>
+    <table>
+      <thead><tr><th>#</th><th>Route</th><th>Phân hệ (Batch)</th><th>Stitch Ref</th><th>Desktop 1440</th><th>Mobile 390</th></tr></thead>
+      <tbody>
+        <tr><td>39</td><td><code>/admin/settings</code></td><td>Batch 3 - Founder &amp; Admin</td><td><code>713d9798</code></td><td>PASS (900px)</td><td>PASS (859px)</td></tr><tr><td>40</td><td><code>/admin/sales/overview</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1679px)</td></tr><tr><td>41</td><td><code>/admin/sales/pipeline</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1368px)</td></tr><tr><td>42</td><td><code>/admin/sales/opportunities</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (935px)</td><td>PASS (1618px)</td></tr><tr><td>43</td><td><code>/admin/sales/activities</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (903px)</td></tr><tr><td>44</td><td><code>/admin/sales/follow-ups</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (923px)</td></tr><tr><td>45</td><td><code>/admin/sales/offers</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1051px)</td></tr><tr><td>46</td><td><code>/admin/customers</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1118px)</td></tr><tr><td>47</td><td><code>/admin/customers/:id</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>48</td><td><code>/admin/customer-success/overview</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>49</td><td><code>/admin/customer-success/onboarding</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>50</td><td><code>/admin/customer-success/support</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>51</td><td><code>/admin/customer-success/health</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1271px)</td></tr><tr><td>52</td><td><code>/admin/customer-success/renewals</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>53</td><td><code>/admin/revenue/overview</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (1739px)</td></tr><tr><td>54</td><td><code>/admin/revenue/ledger</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (932px)</td><td>PASS (1903px)</td></tr><tr><td>55</td><td><code>/admin/revenue/subscriptions</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (939px)</td><td>PASS (1992px)</td></tr><tr><td>56</td><td><code>/admin/revenue/cohorts</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>57</td><td><code>/admin/revenue/forecast</code></td><td>Batch 5 - RevOps</td><td><code>71e4dbe3</code></td><td>PASS (939px)</td><td>PASS (2017px)</td></tr><tr><td>58</td><td><code>/field/today</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (934px)</td><td>PASS (1028px)</td></tr><tr><td>59</td><td><code>/field/assignments</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (1044px)</td><td>PASS (1159px)</td></tr><tr><td>60</td><td><code>/field/interview/:id</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>61</td><td><code>/field/expenses</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>62</td><td><code>/field/feedback</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>63</td><td><code>/field/sync</code></td><td>Batch 6 - Field PWA</td><td><code>0af522f1</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>64</td><td><code>/q/:token</code></td><td>Batch 1 - Public Website</td><td><code>ced1abc3</code></td><td>PASS (900px)</td><td>PASS (963px)</td></tr><tr><td>65</td><td><code>/buyer/compare</code></td><td>Batch 1 - Public Website</td><td><code>ced1abc3</code></td><td>PASS (1296px)</td><td>PASS (2880px)</td></tr><tr><td>66</td><td><code>/seller/home</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>67</td><td><code>/seller/catalog</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>68</td><td><code>/seller/catalog/new</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>69</td><td><code>/seller/catalog/:id</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>70</td><td><code>/seller/quotes</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>0df6a498</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>71</td><td><code>/seller/quotes/new</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>0df6a498</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>72</td><td><code>/seller/quotes/:id</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>0df6a498</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>73</td><td><code>/seller/settings</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>74</td><td><code>/seller/settings/business</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>75</td><td><code>/seller/settings/payment</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>76</td><td><code>/seller/usage</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr><tr><td>77</td><td><code>/seller/help</code></td><td>SC03 Local Synthetic Seller OS</td><td><code>c8043495</code></td><td>PASS (900px)</td><td>PASS (844px)</td></tr>
+      </tbody>
+    </table>
+  </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #1 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/</code> — Báo giá hoa kiểng chuyên nghiệp.Đúng quy cách.Gửi khách qua Zalo.</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>97f3ac3f86</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>2955px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/01_home_desktop.jpg" alt="Desktop /" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #1 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>5058px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/01_home_mobile.jpg" alt="Mobile /" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #2 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/chu-vua</code> — Báo giá đẹp.Bán sỉ chuyên nghiệp.</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>4f29d573e1</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>3660px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/02_chu_vua_desktop.jpg" alt="Desktop /chu-vua" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #2 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/chu-vua</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/chu-vua</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>5441px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/02_chu_vua_mobile.jpg" alt="Mobile /chu-vua" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #3 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/nha-thau</code> — Đối chiếu báo giá cây công trình.Rõ quy cách từ gốc.</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>8a17a67841</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>3022px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/03_nha_thau_desktop.jpg" alt="Desktop /nha-thau" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #3 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/nha-thau</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/nha-thau</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>5006px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/03_nha_thau_mobile.jpg" alt="Mobile /nha-thau" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #4 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/cach-hoat-dong</code> — Từ liếp vườn Sa Đéc đến bảng báo giá chuẩn gửi Zalo.</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>d17d1e3a52</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>3397px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/04_cach_hoat_dong_desktop.jpg" alt="Desktop /cach-hoat-dong" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #4 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/cach-hoat-dong</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/cach-hoat-dong</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>5623px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>1 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/04_cach_hoat_dong_mobile.jpg" alt="Mobile /cach-hoat-dong" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #5 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/bao-gia-mau</code> — Báo giá mẫu (Dữ liệu giả lập)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>d17d1e3a52</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1228px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/05_bao_gia_mau_desktop.jpg" alt="Desktop /bao-gia-mau" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #5 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/bao-gia-mau</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/bao-gia-mau</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2645px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/05_bao_gia_mau_mobile.jpg" alt="Mobile /bao-gia-mau" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #6 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/dang-ky-thu-nghiem</code> — Đăng ký quan tâm chương trình thử nghiệm</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1868px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/06_dang_ky_thu_nghiem_desktop.jpg" alt="Desktop /dang-ky-thu-nghiem" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #6 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/dang-ky-thu-nghiem</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/dang-ky-thu-nghiem</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2610px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/06_dang_ky_thu_nghiem_mobile.jpg" alt="Mobile /dang-ky-thu-nghiem" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #7 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/kien-thuc</code> — Thư viện Kiến thức (Bản xem trước cục bộ)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1697px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/07_kien_thuc_desktop.jpg" alt="Desktop /kien-thuc" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #7 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/kien-thuc</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/kien-thuc</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>3218px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/07_kien_thuc_mobile.jpg" alt="Mobile /kien-thuc" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #8 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/kien-thuc/:slug</code> — Cách lập báo giá sỉ hoa kiểng chuyên nghiệp</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1234px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/08_kien_thuc_slug_desktop.jpg" alt="Desktop /kien-thuc/:slug" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #8 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/kien-thuc/:slug</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/kien-thuc/cach-lap-bao-gia-si-hoa-kieng-chuyen-nghiep</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1928px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/08_kien_thuc_slug_mobile.jpg" alt="Mobile /kien-thuc/:slug" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #9 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/ve-chung-toi</code> — Về SaDecBloom</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/09_ve_chung_toi_desktop.jpg" alt="Desktop /ve-chung-toi" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #9 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/ve-chung-toi</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/ve-chung-toi</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1405px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/09_ve_chung_toi_mobile.jpg" alt="Mobile /ve-chung-toi" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #10 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/lien-he</code> — Liên hệ &amp; Trạng thái pháp nhân</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>992px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/10_lien_he_desktop.jpg" alt="Desktop /lien-he" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #10 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/lien-he</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/lien-he</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1441px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/10_lien_he_mobile.jpg" alt="Mobile /lien-he" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #11 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/bao-mat</code> — Thông báo Quyền riêng tư (Dự thảo xem trước — Chưa phải văn bản pháp lý chính thức)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1022px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/11_bao_mat_desktop.jpg" alt="Desktop /bao-mat" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #11 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/bao-mat</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/bao-mat</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1543px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/11_bao_mat_mobile.jpg" alt="Mobile /bao-mat" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #12 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/dieu-khoan</code> — Điều khoản chương trình thử nghiệm (Dự thảo xem trước)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>90e475fb74</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>904px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/12_dieu_khoan_desktop.jpg" alt="Desktop /dieu-khoan" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #12 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/dieu-khoan</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/dieu-khoan</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1425px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/12_dieu_khoan_mobile.jpg" alt="Mobile /dieu-khoan" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #13 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/login</code> — SaDecBloom OS</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 2 - Auth &amp; Shell</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>1c3119b912</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/13_login_desktop.jpg" alt="Desktop /login" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #13 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/login</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/login</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>985px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/13_login_mobile.jpg" alt="Mobile /login" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #14 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/overview</code> — Bàn làm việc Founder &amp; Trung tâm Kiểm soát</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1580px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>3 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/14_admin_overview_desktop.jpg" alt="Desktop /admin/overview" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #14 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/overview</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/overview</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>4553px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>3 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/14_admin_overview_mobile.jpg" alt="Mobile /admin/overview" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #15 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/overview</code> — Marketing OS — Tổng quan</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/15_admin_marketing_overview_desktop.jpg" alt="Desktop /admin/marketing/overview" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #15 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/overview</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/overview</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1379px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/15_admin_marketing_overview_mobile.jpg" alt="Mobile /admin/marketing/overview" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #16 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/leads</code> — Marketing Leads &amp; Shared CRM Dedup</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/16_admin_marketing_leads_desktop.jpg" alt="Desktop /admin/marketing/leads" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #16 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/leads</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/leads</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/16_admin_marketing_leads_mobile.jpg" alt="Mobile /admin/marketing/leads" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #17 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/campaigns</code> — Quản lý Chiến dịch &amp; UTM Builder (Không PII)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/17_admin_marketing_campaigns_desktop.jpg" alt="Desktop /admin/marketing/campaigns" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #17 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/campaigns</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/campaigns</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1695px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/17_admin_marketing_campaigns_mobile.jpg" alt="Mobile /admin/marketing/campaigns" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #18 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/content</code> — Content Studio &amp; Thư viện Nội dung</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1696px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/18_admin_marketing_content_desktop.jpg" alt="Desktop /admin/marketing/content" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #18 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/content</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/content</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>4843px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/18_admin_marketing_content_mobile.jpg" alt="Mobile /admin/marketing/content" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #19 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/seo</code> — Technical SEO Engine</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/19_admin_marketing_seo_desktop.jpg" alt="Desktop /admin/marketing/seo" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #19 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/seo</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/seo</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2092px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/19_admin_marketing_seo_mobile.jpg" alt="Mobile /admin/marketing/seo" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #20 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/experiments</code> — Experiment Lab (EXP-01..05)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/20_admin_marketing_experiments_desktop.jpg" alt="Desktop /admin/marketing/experiments" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #20 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/experiments</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/experiments</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1660px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/20_admin_marketing_experiments_mobile.jpg" alt="Mobile /admin/marketing/experiments" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #21 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/referrals</code> — Referral &amp; Partnership Attribution</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/21_admin_marketing_referrals_desktop.jpg" alt="Desktop /admin/marketing/referrals" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #21 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/referrals</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/referrals</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1117px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/21_admin_marketing_referrals_mobile.jpg" alt="Mobile /admin/marketing/referrals" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #22 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/analytics</code> — First-Party Synthetic Analytics</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/22_admin_marketing_analytics_desktop.jpg" alt="Desktop /admin/marketing/analytics" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #22 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/analytics</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/analytics</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>904px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/22_admin_marketing_analytics_mobile.jpg" alt="Mobile /admin/marketing/analytics" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #23 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/budget</code> — Marketing Economics (Budget: PENDING_FOUNDER_APPROVAL)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>901px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/23_admin_marketing_budget_desktop.jpg" alt="Desktop /admin/marketing/budget" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #23 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/budget</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/budget</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1812px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/23_admin_marketing_budget_mobile.jpg" alt="Mobile /admin/marketing/budget" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #24 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/approvals</code> — Cổng Phê duyệt Marketing (Fail-Closed HOLD)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 4 - Marketing OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>a480ae0efe</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1084px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/24_admin_marketing_approvals_desktop.jpg" alt="Desktop /admin/marketing/approvals" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #24 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/marketing/approvals</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/marketing/approvals</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2563px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/24_admin_marketing_approvals_mobile.jpg" alt="Mobile /admin/marketing/approvals" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #25 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/staff</code> — Quản lý Nhân sự &amp; RBAC</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/25_admin_staff_desktop.jpg" alt="Desktop /admin/staff" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #25 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/staff</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/staff</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1532px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/25_admin_staff_mobile.jpg" alt="Mobile /admin/staff" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #26 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/leads</code> — Lead CRM</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/26_admin_leads_desktop.jpg" alt="Desktop /admin/leads" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #26 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/leads</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/leads</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1267px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/26_admin_leads_mobile.jpg" alt="Mobile /admin/leads" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #27 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/assignments</code> — Phân công Thực địa</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/27_admin_assignments_desktop.jpg" alt="Desktop /admin/assignments" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #27 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/assignments</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/assignments</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/27_admin_assignments_mobile.jpg" alt="Mobile /admin/assignments" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #28 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/interviews</code> — Hồ sơ Phỏng vấn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/28_admin_interviews_desktop.jpg" alt="Desktop /admin/interviews" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #28 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/interviews</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/interviews</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1573px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/28_admin_interviews_mobile.jpg" alt="Mobile /admin/interviews" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #29 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/evidence</code> — Quản lý &amp; Duyệt Bằng chứng</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/29_admin_evidence_desktop.jpg" alt="Desktop /admin/evidence" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #29 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/evidence</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/evidence</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1883px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/29_admin_evidence_mobile.jpg" alt="Mobile /admin/evidence" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #30 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/offers</code> — Offer A1/B/C &amp; WTP</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/30_admin_offers_desktop.jpg" alt="Desktop /admin/offers" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #30 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/offers</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/offers</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1053px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/30_admin_offers_mobile.jpg" alt="Mobile /admin/offers" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #31 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/expenses</code> — Chi phí Thực địa &amp; Phê duyệt Ngân sách</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/31_admin_expenses_desktop.jpg" alt="Desktop /admin/expenses" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #31 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/expenses</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/expenses</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/31_admin_expenses_mobile.jpg" alt="Mobile /admin/expenses" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #32 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/budgets</code> — Kiểm soát Ngân sách</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/32_admin_budgets_desktop.jpg" alt="Desktop /admin/budgets" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #32 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/budgets</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/budgets</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1138px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/32_admin_budgets_mobile.jpg" alt="Mobile /admin/budgets" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #33 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/gates</code> — Cổng Quản trị G0–G9</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/33_admin_gates_desktop.jpg" alt="Desktop /admin/gates" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #33 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/gates</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/gates</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1652px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/33_admin_gates_mobile.jpg" alt="Mobile /admin/gates" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #34 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/approvals</code> — Trung tâm Phê duyệt Founder (FD-01..06 &amp; Admin)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1610px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/34_admin_approvals_desktop.jpg" alt="Desktop /admin/approvals" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #34 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/approvals</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/approvals</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2755px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/34_admin_approvals_mobile.jpg" alt="Mobile /admin/approvals" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #35 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/activity</code> — Dòng Hoạt động Thời gian thực</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>3107px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/35_admin_activity_desktop.jpg" alt="Desktop /admin/activity" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #35 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/activity</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/activity</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>6756px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/35_admin_activity_mobile.jpg" alt="Mobile /admin/activity" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #36 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/feedback</code> — Hộp thư Phản hồi Sản phẩm</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/36_admin_feedback_desktop.jpg" alt="Desktop /admin/feedback" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #36 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/feedback</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/feedback</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/36_admin_feedback_mobile.jpg" alt="Mobile /admin/feedback" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #37 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/engineering</code> — Orca Engineering Task Bridge</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/37_admin_engineering_desktop.jpg" alt="Desktop /admin/engineering" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #37 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/engineering</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/engineering</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/37_admin_engineering_mobile.jpg" alt="Mobile /admin/engineering" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #38 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/audit</code> — Nhật ký Kiểm toán (Audit Log)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>3781px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/38_admin_audit_desktop.jpg" alt="Desktop /admin/audit" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #38 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/audit</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/audit</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>5871px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/38_admin_audit_mobile.jpg" alt="Mobile /admin/audit" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #39 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/settings</code> — Cài đặt Hệ thống &amp; Kill Switch</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 3 - Founder &amp; Admin</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>713d979894</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/39_admin_settings_desktop.jpg" alt="Desktop /admin/settings" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #39 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/settings</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/settings</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>859px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/39_admin_settings_mobile.jpg" alt="Mobile /admin/settings" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #40 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/overview</code> — Tổng quan Bán hàng (Sales Overview)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/40_admin_sales_overview_desktop.jpg" alt="Desktop /admin/sales/overview" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #40 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/overview</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/overview</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1679px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/40_admin_sales_overview_mobile.jpg" alt="Mobile /admin/sales/overview" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #41 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/pipeline</code> — Sales Pipeline (Kanban &amp; Bảng vận hành)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/41_admin_sales_pipeline_desktop.jpg" alt="Desktop /admin/sales/pipeline" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #41 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/pipeline</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/pipeline</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1368px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/41_admin_sales_pipeline_mobile.jpg" alt="Mobile /admin/sales/pipeline" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #42 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/opportunities</code> — Danh sách Cơ hội Bán hàng (Opportunities)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>935px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/42_admin_sales_opportunities_desktop.jpg" alt="Desktop /admin/sales/opportunities" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #42 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/opportunities</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/opportunities</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1618px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/42_admin_sales_opportunities_mobile.jpg" alt="Mobile /admin/sales/opportunities" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #43 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/activities</code> — Lịch sử Hoạt động Bán hàng</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/43_admin_sales_activities_desktop.jpg" alt="Desktop /admin/sales/activities" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #43 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/activities</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/activities</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>903px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/43_admin_sales_activities_mobile.jpg" alt="Mobile /admin/sales/activities" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #44 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/follow-ups</code> — Hộp thư Follow-up &amp; Quá hạn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/44_admin_sales_follow_ups_desktop.jpg" alt="Desktop /admin/sales/follow-ups" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #44 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/follow-ups</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/follow-ups</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>923px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/44_admin_sales_follow_ups_mobile.jpg" alt="Mobile /admin/sales/follow-ups" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #45 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/offers</code> — Phiên bản Offer &amp; Giả thuyết Giá</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/45_admin_sales_offers_desktop.jpg" alt="Desktop /admin/sales/offers" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #45 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/sales/offers</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/sales/offers</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1051px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/45_admin_sales_offers_mobile.jpg" alt="Mobile /admin/sales/offers" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #46 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customers</code> — Customer 360 — Hồ sơ Khách hàng Hợp nhất</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/46_admin_customers_desktop.jpg" alt="Desktop /admin/customers" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #46 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customers</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customers</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1118px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/46_admin_customers_mobile.jpg" alt="Mobile /admin/customers" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #47 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customers/:id</code> — Customer 360</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/47_admin_customers_id_desktop.jpg" alt="Desktop /admin/customers/:id" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #47 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customers/:id</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customers/demo-1</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/47_admin_customers_id_mobile.jpg" alt="Mobile /admin/customers/:id" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #48 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/overview</code> — Customer Success — Onboarding</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/48_admin_customer_success_overview_desktop.jpg" alt="Desktop /admin/customer-success/overview" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #48 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/overview</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customer-success/overview</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/48_admin_customer_success_overview_mobile.jpg" alt="Mobile /admin/customer-success/overview" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #49 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/onboarding</code> — Customer Onboarding OS</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/49_admin_customer_success_onboarding_desktop.jpg" alt="Desktop /admin/customer-success/onboarding" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #49 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/onboarding</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customer-success/onboarding</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/49_admin_customer_success_onboarding_mobile.jpg" alt="Mobile /admin/customer-success/onboarding" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #50 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/support</code> — Support Desk &amp; Phân loại Lỗi</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/50_admin_customer_success_support_desktop.jpg" alt="Desktop /admin/customer-success/support" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #50 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/support</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customer-success/support</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/50_admin_customer_success_support_mobile.jpg" alt="Mobile /admin/customer-success/support" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #51 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/health</code> — Customer Health Score</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/51_admin_customer_success_health_desktop.jpg" alt="Desktop /admin/customer-success/health" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #51 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/health</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customer-success/health</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1271px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/51_admin_customer_success_health_mobile.jpg" alt="Mobile /admin/customer-success/health" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #52 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/renewals</code> — Quản lý Gia hạn (Renewals)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/52_admin_customer_success_renewals_desktop.jpg" alt="Desktop /admin/customer-success/renewals" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #52 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/customer-success/renewals</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/customer-success/renewals</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/52_admin_customer_success_renewals_mobile.jpg" alt="Mobile /admin/customer-success/renewals" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #53 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/overview</code> — Revenue OS — Sổ cái &amp; Kinh tế Đơn vị (SYNTHETIC_ONLY)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/53_admin_revenue_overview_desktop.jpg" alt="Desktop /admin/revenue/overview" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #53 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/overview</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/revenue/overview</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1739px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/53_admin_revenue_overview_mobile.jpg" alt="Mobile /admin/revenue/overview" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #54 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/ledger</code> — Sổ cái Doanh thu — Revenue Ledger (SYNTHETIC_ONLY)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>932px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/54_admin_revenue_ledger_desktop.jpg" alt="Desktop /admin/revenue/ledger" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #54 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/ledger</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/revenue/ledger</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1903px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/54_admin_revenue_ledger_mobile.jpg" alt="Mobile /admin/revenue/ledger" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #55 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/subscriptions</code> — Quản lý Gói Thuê bao &amp; Biến động MRR (SYNTHETIC_ONLY)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>939px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/55_admin_revenue_subscriptions_desktop.jpg" alt="Desktop /admin/revenue/subscriptions" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #55 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/subscriptions</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/revenue/subscriptions</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1992px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/55_admin_revenue_subscriptions_mobile.jpg" alt="Mobile /admin/revenue/subscriptions" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #56 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/cohorts</code> — Retention &amp; Cohort Intelligence</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/56_admin_revenue_cohorts_desktop.jpg" alt="Desktop /admin/revenue/cohorts" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #56 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/cohorts</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/revenue/cohorts</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/56_admin_revenue_cohorts_mobile.jpg" alt="Mobile /admin/revenue/cohorts" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #57 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/forecast</code> — Dự báo Doanh thu &amp; Kinh tế Đơn vị (SYNTHETIC_ONLY)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 5 - RevOps</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>71e4dbe356</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>939px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/57_admin_revenue_forecast_desktop.jpg" alt="Desktop /admin/revenue/forecast" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #57 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/admin/revenue/forecast</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/admin/revenue/forecast</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2017px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/57_admin_revenue_forecast_mobile.jpg" alt="Mobile /admin/revenue/forecast" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #58 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/today</code> — Hôm nay — Thực địa</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>934px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/58_field_today_desktop.jpg" alt="Desktop /field/today" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #58 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/today</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/today</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1028px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/58_field_today_mobile.jpg" alt="Mobile /field/today" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #59 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/assignments</code> — Danh sách phân công khảo sát</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1044px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/59_field_assignments_desktop.jpg" alt="Desktop /field/assignments" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #59 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/assignments</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/assignments</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>1159px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/59_field_assignments_mobile.jpg" alt="Mobile /field/assignments" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #60 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/interview/:id</code> — Phỏng vấn Thực địa (Bước 1/7)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/60_field_interview_id_desktop.jpg" alt="Desktop /field/interview/:id" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #60 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/interview/:id</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/interview/demo-1</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/60_field_interview_id_mobile.jpg" alt="Mobile /field/interview/:id" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #61 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/expenses</code> — Gửi Chi phí Thực địa (Tranche A)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/61_field_expenses_desktop.jpg" alt="Desktop /field/expenses" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #61 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/expenses</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/expenses</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/61_field_expenses_mobile.jpg" alt="Mobile /field/expenses" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #62 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/feedback</code> — Báo cáo Phản hồi Thực địa</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/62_field_feedback_desktop.jpg" alt="Desktop /field/feedback" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #62 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/feedback</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/feedback</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/62_field_feedback_mobile.jpg" alt="Mobile /field/feedback" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #63 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/field/sync</code> — Trạng thái Đồng bộ Ngoại tuyến</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 6 - Field PWA</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0af522f1bf</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/63_field_sync_desktop.jpg" alt="Desktop /field/sync" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #63 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/field/sync</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/field/sync</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/63_field_sync_mobile.jpg" alt="Mobile /field/sync" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #64 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/q/:token</code> — Vựa Kiểng Mẫu - Sa Đéc (SYNTHETIC_NON_PAYABLE)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>ced1abc334</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/64_q_token_desktop.jpg" alt="Desktop /q/:token" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #64 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/q/:token</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/q/demo-token</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>963px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/64_q_token_mobile.jpg" alt="Mobile /q/:token" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #65 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/buyer/compare</code> — Công cụ So sánh Báo giá Nội bộ (Nhà thầu)</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>Batch 1 - Public Website</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>ced1abc334</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>1296px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/65_buyer_compare_desktop.jpg" alt="Desktop /buyer/compare" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #65 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/buyer/compare</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/buyer/compare</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>2880px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/65_buyer_compare_mobile.jpg" alt="Mobile /buyer/compare" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #66 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/home</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/66_seller_home_desktop.jpg" alt="Desktop /seller/home" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #66 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/home</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/home</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/66_seller_home_mobile.jpg" alt="Mobile /seller/home" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #67 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/67_seller_catalog_desktop.jpg" alt="Desktop /seller/catalog" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #67 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/catalog</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/67_seller_catalog_mobile.jpg" alt="Mobile /seller/catalog" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #68 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog/new</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/68_seller_catalog_new_desktop.jpg" alt="Desktop /seller/catalog/new" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #68 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog/new</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/catalog/new</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/68_seller_catalog_new_mobile.jpg" alt="Mobile /seller/catalog/new" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #69 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog/:id</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/69_seller_catalog_id_desktop.jpg" alt="Desktop /seller/catalog/:id" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #69 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/catalog/:id</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/catalog/demo-1</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/69_seller_catalog_id_mobile.jpg" alt="Mobile /seller/catalog/:id" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #70 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0df6a49814</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/70_seller_quotes_desktop.jpg" alt="Desktop /seller/quotes" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #70 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/quotes</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/70_seller_quotes_mobile.jpg" alt="Mobile /seller/quotes" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #71 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes/new</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0df6a49814</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/71_seller_quotes_new_desktop.jpg" alt="Desktop /seller/quotes/new" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #71 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes/new</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/quotes/new</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/71_seller_quotes_new_mobile.jpg" alt="Mobile /seller/quotes/new" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #72 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes/:id</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>0df6a49814</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/72_seller_quotes_id_desktop.jpg" alt="Desktop /seller/quotes/:id" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #72 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/quotes/:id</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/quotes/demo-1</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/72_seller_quotes_id_mobile.jpg" alt="Mobile /seller/quotes/:id" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #73 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/73_seller_settings_desktop.jpg" alt="Desktop /seller/settings" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #73 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/settings</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/73_seller_settings_mobile.jpg" alt="Mobile /seller/settings" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #74 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings/business</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/74_seller_settings_business_desktop.jpg" alt="Desktop /seller/settings/business" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #74 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings/business</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/settings/business</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/74_seller_settings_business_mobile.jpg" alt="Mobile /seller/settings/business" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #75 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings/payment</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/75_seller_settings_payment_desktop.jpg" alt="Desktop /seller/settings/payment" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #75 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/settings/payment</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/settings/payment</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/75_seller_settings_payment_mobile.jpg" alt="Mobile /seller/settings/payment" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #76 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/usage</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/76_seller_usage_desktop.jpg" alt="Desktop /seller/usage" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #76 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/usage</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/usage</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/76_seller_usage_mobile.jpg" alt="Mobile /seller/usage" />
+      </div>
+    </section>
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #77 / 77 · Desktop 1440×900</span>
+          <h3 style="margin-top: 4px;"><code>/seller/help</code> — Đăng nhập Nhà vườn</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>Phân hệ</strong>SC03 Local Synthetic Seller OS</div>
+        <div class="meta-box"><strong>Stitch Ref</strong><code>c80434952f</code></div>
+        <div class="meta-box"><strong>Chiều cao Full-Page</strong>900px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/77_seller_help_desktop.jpg" alt="Desktop /seller/help" />
+      </div>
+    </section>
+
+    <section class="page-break">
+      <div class="screen-header">
+        <div>
+          <span class="pill">Màn hình #77 / 77 · Mobile 390×844</span>
+          <h3 style="margin-top: 4px;"><code>/seller/help</code> — Kiểm chứng Di động</h3>
+        </div>
+        <span class="pill pill-ok">PASS</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>URL thực thi</strong><code>/seller/help</code></div>
+        <div class="meta-box"><strong>AX Ready</strong>true</div>
+        <div class="meta-box"><strong>Chiều cao Mobile</strong>844px · Overflow: 0</div>
+        <div class="meta-box"><strong>Ảnh & Lỗi JS</strong>0 ảnh (0 vỡ) · 0 lỗi</div>
+      </div>
+      <div class="shot-frame mobile">
+        <img src="file:///Users/macbook/orca/workspaces/Sadecbloom/dugong/design/stitch/sadecbloom-v4/pdf-atlas-work/shots/77_seller_help_mobile.jpg" alt="Mobile /seller/help" />
+      </div>
+    </section></body></html>

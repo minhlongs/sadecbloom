@@ -1,0 +1,47 @@
+[
+  {
+    "viewport": "1440x900",
+    "overflow": false,
+    "brokenImgs": 0,
+    "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+    "h1Size": "48px",
+    "headerHeight": 64,
+    "file": "design/stitch/sadec-bloom-v4/verify/02-implementation_1440x900.png"
+  },
+  {
+    "viewport": "1024x768",
+    "overflow": false,
+    "brokenImgs": 0,
+    "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+    "h1Size": "48px",
+    "headerHeight": 64,
+    "file": "design/stitch/sadec-bloom-v4/verify/02-implementation_1024x768.png"
+  },
+  {
+    "viewport": "768x1024",
+    "overflow": false,
+    "brokenImgs": 0,
+    "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+    "h1Size": "38px",
+    "headerHeight": 64,
+    "file": "design/stitch/sadec-bloom-v4/verify/02-implementation_768x1024.png"
+  },
+  {
+    "viewport": "390x844",
+    "overflow": false,
+    "brokenImgs": 0,
+    "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+    "h1Size": "38px",
+    "headerHeight": 64,
+    "file": "design/stitch/sadec-bloom-v4/verify/02-implementation_390x844.png"
+  },
+  {
+    "viewport": "360x800",
+    "overflow": false,
+    "brokenImgs": 0,
+    "h1Font": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+    "h1Size": "38px",
+    "headerHeight": 64,
+    "file": "design/stitch/sadec-bloom-v4/verify/02-implementation_360x800.png"
+  }
+]

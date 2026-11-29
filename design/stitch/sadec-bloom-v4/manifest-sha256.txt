@@ -1,0 +1,8 @@
+# STITCH DESIGN LOCK v1.0 — MANIFEST
+# Project: projects/12646941030122508676 (SaDecBloom Botanical Editorial v4)
+# Screen: projects/12646941030122508676/screens/4f29d573e15145f38e51a9946a6f6c6b
+# ExportedAt: 2026-11-29T07:53:23.829Z
+
+8d5a49337c3516589ce0ac9b4be593c0b6611a5c7e32ad1560fc9797103030f6  reference-2560px.png
+41a551054c1bb01811d9378e2f3e0dafc01728af86c1b197b7ba0fd999f72e7d  sadec-nursery-landscape.jpg
+5c91469cbeeb04e2696f9e5d45cf5ca147acd926f2d8c3633843d20ad4188160  sadecbloom-logo.png

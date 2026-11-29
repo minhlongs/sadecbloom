@@ -1,0 +1,35 @@
+# SaDecBloom B2B
+
+> Nền tảng báo giá sỉ và vận hành ngành hoa kiểng Sa Đéc (B2B Floriculture Wholesale Quotation & Operations Platform — Sa Đéc, Đồng Tháp, Vietnam).
+
+## Data & Environment Boundary
+- Status: `PROTOTYPE / SYNTHETIC_ONLY`
+- All catalog items, quotes, leads, and operational records in this local/staging build are synthetic fixtures. Zero real customer PII, zero live SMS, and zero production payment processing.
+
+## Standard Floriculture Trading Units (Đơn vị giao dịch chuẩn)
+- `cặp` (pair)
+- `chậu` (pot)
+- `cây` (plant/tree)
+- `bầu` (nursery bag/rootball)
+- `giỏ` (basket)
+- `thùng` (crate/carton)
+
+## Public Routes
+- [Trang chủ](/): Trang chủ SaDecBloom B2B (Home)
+- [Chủ vựa](/chu-vua): Giải pháp cho Chủ vựa & Nhà vườn (Seller Landing)
+- [Nhà thầu](/nha-thau): Giải pháp cho Nhà thầu cảnh quan & Thương lái (Buyer Landing)
+- [Cách hoạt động](/cach-hoat-dong): Quy trình báo giá & vận hành (How It Works)
+- [Báo giá mẫu](/bao-gia-mau): Báo giá mẫu hoa kiểng Sa Đéc (Sample Quote)
+- [Đăng ký thử nghiệm](/dang-ky-thu-nghiem): Đăng ký thử nghiệm (Pilot Registration)
+- [Thư viện kiến thức](/kien-thuc): Thư viện kiến thức ngành hoa kiểng (Knowledge Hub)
+- [Về SaDecBloom](/ve-chung-toi): Về SaDecBloom (About)
+- [Liên hệ](/lien-he): Liên hệ (Contact)
+- [Chính sách bảo mật](/bao-mat): Chính sách bảo mật (Privacy Notice)
+- [Điều khoản sử dụng](/dieu-khoan): Điều khoản sử dụng (Terms)
+- `/q/:token` — Xem báo giá công khai (Public Quote Viewer)
+- [So sánh báo giá B2B](/buyer/compare): So sánh báo giá B2B (Buyer Quote Comparison)
+
+## Agent Experience (AX) Discovery
+- [AX Manifest](/api/ax/manifest): Machine-readable manifest
+- [LLMs Full Documentation](/llms-full.txt): Full documentation for LLMs
+- DOM Contract Attributes: `data-ax-ready`, `data-ax-route`, `data-ax-portal`, `data-ax-state`, `data-value-vnd`
