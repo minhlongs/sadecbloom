@@ -51,15 +51,24 @@ function containsProhibitedPii(text: string): string | null {
   if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)) {
     return 'email';
   }
-  const compactDigits = text.replace(/[\s.-]+/g, '');
-  if (/(?:\+84|84|0)(?:3|5|7|8|9)\d{8}\b/.test(compactDigits)) {
+  const compactDigits = text.replace(/(?<=\d)[\s.()/-]+(?=\d)/g, '');
+  if (/(?<!\d)(?:\+84|84|0)(?:3|5|7|8|9)\d{8}(?!\d)/.test(compactDigits)) {
     return 'phone_number';
   }
-  if (/\b\d{12}\b/.test(compactDigits)) {
+  if (/(?<!\d)\d{12}(?!\d)/.test(compactDigits)) {
     return 'national_id_cccd';
   }
-  if (/\b\d{10,16}\b/.test(compactDigits)) {
+  if (/(?<!\d)\d{10,16}(?!\d)/.test(compactDigits)) {
     return 'bank_account_or_id_number';
+  }
+  return null;
+}
+
+function findProhibitedPiiInFields(values: Array<string | undefined>): string | null {
+  for (const value of values) {
+    if (!value) continue;
+    const match = containsProhibitedPii(value);
+    if (match) return match;
   }
   return null;
 }
@@ -448,9 +457,13 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     const classification =
       env.FIELD_DISCOVERY_MODE === 'ACTUAL_FIELD_L1' ? 'ACTUAL_FIELD' : 'SYNTHETIC_ONLY';
     if (classification === 'ACTUAL_FIELD') {
-      const piiMatch =
-        containsProhibitedPii(parsed.data.organizationName) ??
-        containsProhibitedPii(parsed.data.publicSourceRef);
+      const piiMatch = findProhibitedPiiInFields([
+        parsed.data.organizationName,
+        parsed.data.organizationType,
+        parsed.data.publicSourceRef,
+        parsed.data.geographicArea,
+        parsed.data.productSegment,
+      ]);
       if (piiMatch) {
         return c.json(
           {
@@ -711,7 +724,16 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     const recordClassification =
       env.FIELD_DISCOVERY_MODE === 'ACTUAL_FIELD_L1' ? 'ACTUAL_FIELD' : 'SYNTHETIC_ONLY';
     if (recordClassification === 'ACTUAL_FIELD') {
-      const piiMatch = containsProhibitedPii(input.nonIdentifyingNotes);
+      const piiMatch = findProhibitedPiiInFields([
+        input.respondentRoleCategory,
+        input.currentQuoteChannel,
+        input.currentSoftwareCategory,
+        input.softwareSpendRange,
+        input.commercialImpact,
+        input.offerTested,
+        input.objectionCategory,
+        input.nonIdentifyingNotes,
+      ]);
       if (piiMatch) {
         return c.json(
           {
