@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api.js';
 import {
   enqueueMutation,
@@ -246,26 +246,144 @@ export function FieldTodayPage({ userId }: { userId: string }) {
   );
 }
 
+function detectClientPii(text: string): string | null {
+  if (!text) return null;
+  if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)) return 'email';
+  const compact = text.replace(/(?<=\d)[\s.()/-]+(?=\d)/g, '');
+  if (/(?<!\d)(?:\+84|84|0)(?:3|5|7|8|9)\d{8}(?!\d)/.test(compact)) return 'số điện thoại';
+  if (/(?<!\d)\d{12}(?!\d)/.test(compact)) return 'CCCD 12 số';
+  if (/(?<!\d)\d{10,16}(?!\d)/.test(compact)) return 'chuỗi số dài (>=10 số, hãy viết gọn như "1,5 tỷ")';
+  return null;
+}
+
+function QuickChoiceChips({
+  options,
+  value,
+  onChange,
+}: {
+  options: Array<{ value: string; label: string }>;
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      {options.map((opt) => {
+        const active = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            className={`md3-btn ${active ? 'md3-btn-filled' : 'md3-btn-outlined'}`}
+            style={{ minHeight: '44px', padding: '0 14px', fontSize: '0.88rem' }}
+            aria-pressed={active}
+            onClick={() => onChange(opt.value)}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function StepFreeTextBox({
+  label,
+  placeholder,
+  value,
+  onChange,
+  forceOpen = false,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (next: string) => void;
+  forceOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(forceOpen || value.length > 0);
+  const piiWarning = detectClientPii(value);
+  const isVisible = forceOpen || open || value.length > 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      {!isVisible ? (
+        <button
+          type="button"
+          className="md3-btn md3-btn-text"
+          style={{ minHeight: '44px', alignSelf: 'flex-start', padding: '0 8px', fontSize: '0.86rem' }}
+          onClick={() => setOpen(true)}
+        >
+          + {label} (tự luận tùy chọn)
+        </button>
+      ) : (
+        <label style={{ ...LABEL_HIGH_CONTRAST, fontSize: '0.88rem' }}>
+          {label} (tự luận — không nhập SĐT/email/CCCD)
+          <input
+            className="md3-input"
+            style={TOUCH_48}
+            placeholder={placeholder}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          {piiWarning && (
+            <span role="alert" style={{ color: 'var(--md-sys-color-error)', fontSize: '0.82rem', fontWeight: 500 }}>
+              Phát hiện {piiWarning}. Vui lòng xóa thông tin định danh trước khi nộp.
+            </span>
+          )}
+        </label>
+      )}
+    </div>
+  );
+}
+
 export function FieldInterviewFormPage({ userId }: { userId: string }) {
   const { id: leadId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const assignmentId = searchParams.get('asg') ?? undefined;
+
   const [step, setStep] = useState(1);
   const [method, setMethod] = useState<'IN_PERSON' | 'PHONE' | 'ZALO_TEXT' | 'VIDEO'>('IN_PERSON');
-  const [durationMinutes, setDurationMinutes] = useState(25);
-  const [respondentRoleCategory, setRespondentRoleCategory] = useState('Chủ cơ sở / Quản lý sỉ');
-  const [quotesLast7d, setQuotesLast7d] = useState('15');
-  const [typicalSkusPerQuote, setTypicalSkusPerQuote] = useState('12');
+  const [durationMinutes, setDurationMinutes] = useState(10);
+  const [respondentRoleCategory, setRespondentRoleCategory] = useState('Chủ vựa / Chủ cơ sở');
+  const [quotesLast7d, setQuotesLast7d] = useState('6–15');
+  const [typicalSkusPerQuote, setTypicalSkusPerQuote] = useState('6–15');
   const [currentQuoteChannel, setCurrentQuoteChannel] = useState('Zalo + Sổ tay');
-  const [reportedQuoteDurationMin, setReportedQuoteDurationMin] = useState('20');
+  const [currentSoftwareCategory, setCurrentSoftwareCategory] = useState('Chưa dùng phần mềm');
+  const [reportedQuoteDurationMin, setReportedQuoteDurationMin] = useState('5–15p');
   const [observedQuoteDurationMin, setObservedQuoteDurationMin] = useState('NOT_OBSERVED');
-  const [topThreePain, setTopThreePain] = useState(true);
+  const [topThreePain, setTopThreePain] = useState(false);
+  const [priceErrorExperience, setPriceErrorExperience] = useState('Thỉnh thoảng');
+  const [quantitySpecError, setQuantitySpecError] = useState('Thỉnh thoảng');
+  const [commercialImpact, setCommercialImpact] = useState('Mất khách sỉ / báo chậm');
   const [offerTested, setOfferTested] = useState<'NONE' | 'A1' | 'B' | 'C'>('A1');
-  const [wtpCategory, setWtpCategory] = useState<'W0' | 'W1' | 'W2' | 'W3'>('W2');
-  const [nonIdentifyingNotes, setNonIdentifyingNotes] = useState('');
+  const [wtpCategory, setWtpCategory] = useState<'W0' | 'W1' | 'W2' | 'W3'>('W0');
+  const [objectionCategory, setObjectionCategory] = useState('NONE');
+  const [stepNotes, setStepNotes] = useState({ b2: '', b3: '', b5: '', b6: '' });
+  const [generalNotes, setGeneralNotes] = useState('');
+
+  const composedNotes = [
+    stepNotes.b2.trim() ? `[B2-Vai trò]: ${stepNotes.b2.trim()}` : '',
+    stepNotes.b3.trim() ? `[B3-Kênh/Quy trình]: ${stepNotes.b3.trim()}` : '',
+    stepNotes.b5.trim() ? `[B5-Nỗi đau]: ${stepNotes.b5.trim()}` : '',
+    stepNotes.b6.trim() ? `[B6-Phản hồi giá]: ${stepNotes.b6.trim()}` : '',
+    generalNotes.trim() ? `[Ghi chú chung]: ${generalNotes.trim()}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 2000);
+
+  const clientPiiError = detectClientPii(composedNotes);
 
   const submitInterview = async (): Promise<{ ok: boolean; message?: string; error?: string }> => {
+    if (clientPiiError) {
+      return {
+        ok: false,
+        error: `Phát hiện ${clientPiiError} trong ghi chú. Vui lòng xóa thông tin định danh trước khi nộp.`,
+      };
+    }
     const idempotencyKey = `int_${userId}_${leadId}_${Date.now()}`;
     const payload = {
       leadId,
+      ...(assignmentId ? { assignmentId } : {}),
       interviewDate: new Date().toISOString().slice(0, 10),
       method,
       durationMinutes: Number(durationMinutes),
@@ -275,12 +393,17 @@ export function FieldInterviewFormPage({ userId }: { userId: string }) {
       quotesLast7d,
       typicalSkusPerQuote,
       currentQuoteChannel,
+      currentSoftwareCategory,
       reportedQuoteDurationMin,
       observedQuoteDurationMin,
+      priceErrorExperience,
+      quantitySpecError,
+      commercialImpact,
       topThreePain,
       wtpCategory,
       offerTested,
-      nonIdentifyingNotes,
+      objectionCategory,
+      nonIdentifyingNotes: composedNotes,
       idempotencyKey,
     };
 
@@ -337,113 +460,283 @@ export function FieldInterviewFormPage({ userId }: { userId: string }) {
           <>
             <strong style={{ fontSize: '1rem' }}>Bước 1: Xác nhận cơ sở &amp; phương thức</strong>
             <div style={{ fontSize: '0.92rem' }}>Mã cơ sở: <code>{leadId}</code></div>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Phương thức phỏng vấn
-              <select className="md3-select" style={TOUCH_48} value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
-                <option value="IN_PERSON">Trực tiếp tại cơ sở</option>
-                <option value="PHONE">Điện thoại</option>
-                <option value="ZALO_TEXT">Zalo (chỉ văn bản)</option>
-                <option value="VIDEO">Video call (không ghi hình)</option>
-              </select>
-            </label>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Phương thức phỏng vấn (chạm nhanh)</span>
+              <QuickChoiceChips
+                value={method}
+                onChange={(v) => setMethod(v as typeof method)}
+                options={[
+                  { value: 'IN_PERSON', label: 'Trực tiếp tại vườn' },
+                  { value: 'PHONE', label: 'Điện thoại' },
+                  { value: 'ZALO_TEXT', label: 'Zalo (chữ)' },
+                  { value: 'VIDEO', label: 'Video (không ghi)' },
+                ]}
+              />
+            </div>
           </>
         )}
         {step === 2 && (
           <>
             <strong style={{ fontSize: '1rem' }}>Bước 2: Vai trò người trả lời (không ghi tên cá nhân)</strong>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Nhóm vai trò người trả lời
-              <input className="md3-input" style={TOUCH_48} value={respondentRoleCategory} onChange={(e) => setRespondentRoleCategory(e.target.value)} />
-            </label>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Thời lượng phỏng vấn (phút)
-              <input className="md3-input tabular-nums" style={TOUCH_48} type="number" value={durationMinutes} onChange={(e) => setDurationMinutes(Number(e.target.value))} />
-            </label>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Nhóm vai trò (trắc nghiệm)</span>
+              <QuickChoiceChips
+                value={respondentRoleCategory}
+                onChange={setRespondentRoleCategory}
+                options={[
+                  { value: 'Chủ vựa / Chủ cơ sở', label: 'Chủ vựa' },
+                  { value: 'Quản lý sỉ', label: 'Quản lý sỉ' },
+                  { value: 'Nhân viên báo giá', label: 'NV báo giá' },
+                  { value: 'Kế toán / Thủ kho', label: 'Kế toán' },
+                  { value: 'Khác', label: 'Khác' },
+                ]}
+              />
+            </div>
+            <StepFreeTextBox
+              label="Ghi chú vai trò"
+              placeholder="Ví dụ: Con chủ vựa phụ trách chốt đơn Zalo..."
+              value={stepNotes.b2}
+              onChange={(v) => setStepNotes((prev) => ({ ...prev, b2: v }))}
+              forceOpen={respondentRoleCategory === 'Khác'}
+            />
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Thời lượng phỏng vấn (phút)</span>
+              <QuickChoiceChips
+                value={String(durationMinutes)}
+                onChange={(v) => setDurationMinutes(Number(v))}
+                options={[
+                  { value: '5', label: '5 phút' },
+                  { value: '10', label: '10 phút' },
+                  { value: '15', label: '15 phút' },
+                  { value: '25', label: '25+ phút' },
+                ]}
+              />
+            </div>
           </>
         )}
         {step === 3 && (
           <>
-            <strong style={{ fontSize: '1rem' }}>Bước 3: Quy trình báo giá hiện tại</strong>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Kênh báo giá hiện tại
-              <input className="md3-input" style={TOUCH_48} value={currentQuoteChannel} onChange={(e) => setCurrentQuoteChannel(e.target.value)} placeholder="Kênh báo giá hiện tại" />
-            </label>
+            <strong style={{ fontSize: '1rem' }}>Bước 3: Kênh báo giá &amp; phần mềm hiện tại</strong>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Kênh báo giá chính (trắc nghiệm)</span>
+              <QuickChoiceChips
+                value={currentQuoteChannel}
+                onChange={setCurrentQuoteChannel}
+                options={[
+                  { value: 'Zalo + Nhớ đầu', label: 'Zalo + Nhớ đầu' },
+                  { value: 'Zalo + Sổ tay', label: 'Zalo + Sổ tay' },
+                  { value: 'Zalo + Excel/Sheets', label: 'Zalo + Excel' },
+                  { value: 'Gọi điện trực tiếp', label: 'Gọi điện' },
+                  { value: 'Khác', label: 'Khác' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Phần mềm đang dùng</span>
+              <QuickChoiceChips
+                value={currentSoftwareCategory}
+                onChange={setCurrentSoftwareCategory}
+                options={[
+                  { value: 'Chưa dùng phần mềm', label: 'Chưa dùng PM' },
+                  { value: 'Excel / Google Sheets', label: 'Excel / Sheets' },
+                  { value: 'Sổ Bán Hàng / KiotViet / Sapo', label: 'Sổ Bán Hàng / POS' },
+                  { value: 'Khác', label: 'Khác' },
+                ]}
+              />
+            </div>
+            <StepFreeTextBox
+              label="Ghi chú quy trình gửi báo giá"
+              placeholder="Ví dụ: Chụp từng lô cây gửi nhóm Zalo nhà thầu..."
+              value={stepNotes.b3}
+              onChange={(v) => setStepNotes((prev) => ({ ...prev, b3: v }))}
+              forceOpen={currentQuoteChannel === 'Khác' || currentSoftwareCategory === 'Khác'}
+            />
           </>
         )}
         {step === 4 && (
           <>
-            <strong style={{ fontSize: '1rem' }}>Bước 4: Định lượng cơ sở (Phân biệt ước tính vs quan sát)</strong>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Số yêu cầu báo giá 7 ngày qua
-              <input className="md3-input tabular-nums" style={TOUCH_48} value={quotesLast7d} onChange={(e) => setQuotesLast7d(e.target.value)} />
-            </label>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Số SKU trung bình / báo giá
-              <input className="md3-input tabular-nums" style={TOUCH_48} value={typicalSkusPerQuote} onChange={(e) => setTypicalSkusPerQuote(e.target.value)} />
-            </label>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Thời gian báo giá (khách ước tính, phút)
-              <input className="md3-input tabular-nums" style={TOUCH_48} value={reportedQuoteDurationMin} onChange={(e) => setReportedQuoteDurationMin(e.target.value)} />
-            </label>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Thời gian báo giá (quan sát trực tiếp)
-              <input className="md3-input tabular-nums" style={TOUCH_48} value={observedQuoteDurationMin} onChange={(e) => setObservedQuoteDurationMin(e.target.value)} />
-            </label>
+            <strong style={{ fontSize: '1rem' }}>Bước 4: Định lượng nhanh (1 chạm hoặc tự nhập)</strong>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Số lượt hỏi giá 7 ngày qua</span>
+              <QuickChoiceChips
+                value={quotesLast7d}
+                onChange={setQuotesLast7d}
+                options={[
+                  { value: '1–5', label: '1–5 lượt' },
+                  { value: '6–15', label: '6–15 lượt' },
+                  { value: '16–30', label: '16–30 lượt' },
+                  { value: '30+', label: '30+ lượt' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Số giống/SKU trung bình mỗi đơn</span>
+              <QuickChoiceChips
+                value={typicalSkusPerQuote}
+                onChange={setTypicalSkusPerQuote}
+                options={[
+                  { value: '1–5', label: '1–5 SKU' },
+                  { value: '6–15', label: '6–15 SKU' },
+                  { value: '16–30', label: '16–30 SKU' },
+                  { value: '30+', label: '30+ SKU' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Thời gian báo giá (khách ước tính)</span>
+              <QuickChoiceChips
+                value={reportedQuoteDurationMin}
+                onChange={setReportedQuoteDurationMin}
+                options={[
+                  { value: '<5p', label: '< 5 phút' },
+                  { value: '5–15p', label: '5–15 phút' },
+                  { value: '15–30p', label: '15–30 phút' },
+                  { value: '>30p', label: '> 30 phút' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Thời gian quan sát trực tiếp</span>
+              <QuickChoiceChips
+                value={observedQuoteDurationMin}
+                onChange={setObservedQuoteDurationMin}
+                options={[
+                  { value: 'NOT_OBSERVED', label: 'Không quan sát' },
+                  { value: '<5p', label: '< 5p' },
+                  { value: '5–15p', label: '5–15p' },
+                  { value: '>15p', label: '> 15p' },
+                ]}
+              />
+            </div>
           </>
         )}
         {step === 5 && (
           <>
-            <strong style={{ fontSize: '1rem' }}>Bước 5: Nỗi đau hàng đầu (Top-3 Pain)</strong>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '48px', fontWeight: 600, color: 'var(--md-sys-color-on-surface)' }}>
-              <input
-                type="checkbox"
-                style={{ width: '24px', height: '24px', flexShrink: 0 }}
-                checked={topThreePain}
-                onChange={(e) => setTopThreePain(e.target.checked)}
+            <strong style={{ fontSize: '1rem' }}>Bước 5: Nỗi đau hàng đầu &amp; Sai sót thực tế</strong>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Báo giá chậm có thuộc Top-3 nỗi đau lớn nhất không?</span>
+              <QuickChoiceChips
+                value={topThreePain ? 'YES' : 'NO'}
+                onChange={(v) => setTopThreePain(v === 'YES')}
+                options={[
+                  { value: 'YES', label: 'CÓ — Thuộc Top 3 nỗi đau' },
+                  { value: 'NO', label: 'KHÔNG — Vấn đề nhỏ' },
+                ]}
               />
-              Xác nhận lập báo giá là một trong 3 nỗi đau lớn nhất
-            </label>
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Tần suất nhầm giá / nhầm quy cách chậu-tán</span>
+              <QuickChoiceChips
+                value={priceErrorExperience}
+                onChange={(v) => {
+                  setPriceErrorExperience(v);
+                  setQuantitySpecError(v);
+                }}
+                options={[
+                  { value: 'Thường xuyên', label: 'Thường xuyên' },
+                  { value: 'Thỉnh thoảng', label: 'Thỉnh thoảng (mùa cao điểm)' },
+                  { value: 'Hiếm khi', label: 'Hiếm khi' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Tác động thương mại lớn nhất</span>
+              <QuickChoiceChips
+                value={commercialImpact}
+                onChange={setCommercialImpact}
+                options={[
+                  { value: 'Mất khách sỉ / báo chậm', label: 'Mất khách do báo chậm' },
+                  { value: 'Bù lỗ chênh giá / cước xe', label: 'Bù lỗ chênh giá/cước' },
+                  { value: 'Tốn công đổi trả / chụp lại', label: 'Tốn công chụp lại' },
+                  { value: 'Ít ảnh hưởng', label: 'Ít ảnh hưởng' },
+                ]}
+              />
+            </div>
+            <StepFreeTextBox
+              label="Ghi chú câu chuyện đau nhất"
+              placeholder="Ví dụ: Khách hỏi 15 loại cây công trình, báo trễ 2 tiếng bị chốt chỗ khác..."
+              value={stepNotes.b5}
+              onChange={(v) => setStepNotes((prev) => ({ ...prev, b5: v }))}
+            />
           </>
         )}
         {step === 6 && (
           <>
-            <strong style={{ fontSize: '1rem' }}>Bước 6: Kiểm chứng Giả thuyết Offer (A1 / B / C) &amp; Phân loại WTP</strong>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Giả thuyết Offer kiểm chứng
-              <select className="md3-select" style={TOUCH_48} value={offerTested} onChange={(e) => setOfferTested(e.target.value as typeof offerTested)}>
-                <option value="A1">Offer A1 — 1.500.000₫ (Setup 50 SKU + 1 tháng)</option>
-                <option value="B">Offer B — 299.000₫/tháng (Seller Quote Agent)</option>
-                <option value="C">Offer C — 499.000₫/tháng (Buyer Procurement)</option>
-                <option value="NONE">Chưa kiểm chứng</option>
-              </select>
-            </label>
-            <label style={LABEL_HIGH_CONTRAST}>
-              Phân loại Bằng chứng WTP (Chỉ W2/W3 được tính G1)
-              <select className="md3-select" style={TOUCH_48} value={wtpCategory} onChange={(e) => setWtpCategory(e.target.value as typeof wtpCategory)}>
-                <option value="W0">W0 — Không quan tâm</option>
-                <option value="W1">W1 — Quan tâm chung, chưa chốt giá</option>
-                <option value="W2">W2 — Chấp nhận giá cụ thể &amp; có thẩm quyền</option>
-                <option value="W3">W3 — Cam kết pilot bằng văn bản không ràng buộc</option>
-              </select>
-            </label>
-            <div className="md3-card-tonal" style={{ fontSize: '0.84rem' }}>
-              <strong>Quy chuẩn WTP:</strong> W0/W1 = chưa đủ chuẩn G1. W2 = đồng ý mức giá cụ thể với người có quyền quyết định. W3 = có xác nhận văn bản không ràng buộc tham gia pilot.
+            <strong style={{ fontSize: '1rem' }}>Bước 6: Offer (A1 / B / C), WTP &amp; Lý do từ chối</strong>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Giả thuyết Offer kiểm chứng</span>
+              <QuickChoiceChips
+                value={offerTested}
+                onChange={(v) => setOfferTested(v as typeof offerTested)}
+                options={[
+                  { value: 'A1', label: 'A1 — 1,5tr Setup+1th' },
+                  { value: 'B', label: 'B — 299k/tháng' },
+                  { value: 'C', label: 'C — 499k/tháng (Nhà thầu)' },
+                  { value: 'NONE', label: 'Chưa test' },
+                ]}
+              />
             </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Phân loại WTP (Chỉ W2/W3 được tính G1)</span>
+              <QuickChoiceChips
+                value={wtpCategory}
+                onChange={(v) => setWtpCategory(v as typeof wtpCategory)}
+                options={[
+                  { value: 'W0', label: 'W0 — Không quan tâm' },
+                  { value: 'W1', label: 'W1 — Khen xã giao / chưa chốt giá' },
+                  { value: 'W2', label: 'W2 — Đồng ý giá cụ thể (người quyết)' },
+                  { value: 'W3', label: 'W3 — Cam kết pilot bằng văn bản' },
+                ]}
+              />
+            </div>
+            <div style={LABEL_HIGH_CONTRAST}>
+              <span>Lý do từ chối / rào cản chính</span>
+              <QuickChoiceChips
+                value={objectionCategory}
+                onChange={setObjectionCategory}
+                options={[
+                  { value: 'NONE', label: 'Không rào cản' },
+                  { value: 'Giá cao / ngại phí tháng', label: 'Ngại phí tháng' },
+                  { value: 'Quen dùng Zalo miễn phí', label: 'Quen Zalo miễn phí' },
+                  { value: 'Ngại nhập liệu SKU', label: 'Ngại nhập SKU' },
+                  { value: 'Sợ lộ giá sỉ', label: 'Sợ lộ giá sỉ' },
+                  { value: 'Khác', label: 'Khác' },
+                ]}
+              />
+            </div>
+            <StepFreeTextBox
+              label="Ghi chú phản hồi giá / điều kiện chốt"
+              placeholder="Ví dụ: Muốn dùng thử miễn phí 2 tuần rồi mới đóng 299k..."
+              value={stepNotes.b6}
+              onChange={(v) => setStepNotes((prev) => ({ ...prev, b6: v }))}
+              forceOpen={objectionCategory === 'Khác'}
+            />
           </>
         )}
         {step === 7 && (
           <>
-            <strong style={{ fontSize: '1rem' }}>Bước 7: Ghi chú không định danh &amp; Nộp bài</strong>
+            <strong style={{ fontSize: '1rem' }}>Bước 7: Ghi chú bổ sung &amp; Nộp bài</strong>
             <label style={LABEL_HIGH_CONTRAST}>
-              Ghi chú vận hành (KHÔNG nhập SĐT, email, CCCD)
+              Ghi chú bổ sung chung (tự luận — KHÔNG nhập SĐT, email, CCCD)
               <textarea
                 className="md3-textarea"
-                style={{ minHeight: '96px' }}
-                placeholder="Ghi chú vận hành (KHÔNG nhập số điện thoại, email, CCCD)"
-                value={nonIdentifyingNotes}
-                onChange={(e) => setNonIdentifyingNotes(e.target.value)}
+                style={{ minHeight: '88px' }}
+                placeholder="Ghi chú vận hành bổ sung (KHÔNG nhập số điện thoại, email, CCCD)"
+                value={generalNotes}
+                onChange={(e) => setGeneralNotes(e.target.value)}
               />
             </label>
+            {composedNotes && (
+              <div className="md3-card-tonal" style={{ fontSize: '0.84rem', whiteSpace: 'pre-wrap' }}>
+                <strong>Tổng hợp tự luận sẽ lưu ({composedNotes.length}/2000 ký tự):</strong>
+                <div style={{ marginTop: '4px' }}>{composedNotes}</div>
+              </div>
+            )}
+            {clientPiiError && (
+              <div role="alert" style={{ color: 'var(--md-sys-color-error)', fontSize: '0.86rem', fontWeight: 600 }}>
+                Không thể nộp: phát hiện {clientPiiError}. Vui lòng sửa lại ghi chú.
+              </div>
+            )}
             <AsyncActionButton label="Nộp phỏng vấn" testId="submit-interview-btn" onAction={submitInterview} />
           </>
         )}
