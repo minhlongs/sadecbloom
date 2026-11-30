@@ -19,6 +19,7 @@ export interface WorkerEnv {
   ASSETS?: AssetsFetcher;
   GIT_SHA?: string;
   SADECBLOOM_ENV?: string;
+  FIELD_DISCOVERY_MODE?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
   CF_ACCESS_ALLOWED_MACHINE_CLIENT_IDS?: string;
@@ -33,6 +34,35 @@ export interface WorkerEnv {
 type WorkerVariables = {
   authUser: MappedAccessUser;
 };
+
+const patchGateSchema = z.object({
+  founderDecision: z.enum(['HOLD', 'PASS', 'FAIL', 'PIVOT', 'KILL']),
+  remainingBlockers: z.string().trim().max(1000).optional(),
+});
+
+const patchDecisionSchema = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'REVOKED', 'EXPIRED']),
+  authorizationSource: z.string().trim().max(240).optional(),
+  scopeSummary: z.string().trim().max(1000).optional(),
+});
+
+function containsProhibitedPii(text: string): string | null {
+  if (!text) return null;
+  if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)) {
+    return 'email';
+  }
+  const compactDigits = text.replace(/[\s.-]+/g, '');
+  if (/(?:\+84|84|0)(?:3|5|7|8|9)\d{8}\b/.test(compactDigits)) {
+    return 'phone_number';
+  }
+  if (/\b\d{12}\b/.test(compactDigits)) {
+    return 'national_id_cccd';
+  }
+  if (/\b\d{10,16}\b/.test(compactDigits)) {
+    return 'bank_account_or_id_number';
+  }
+  return null;
+}
 
 const BLOCKED_COMMERCIAL_API_PREFIXES = [
   '/api/seller',
@@ -415,7 +445,22 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     const assignedStaffId =
       user.role === 'FIELD_AGENT' ? user.id : (parsed.data.assignedStaffId ?? user.id);
     const dupKey = `${parsed.data.organizationName.toLowerCase()}::${parsed.data.geographicArea.toLowerCase()}`;
-    const classification = runtimeEnv === 'private_pilot' ? 'SYNTHETIC_ONLY' : 'SYNTHETIC_ONLY';
+    const classification =
+      env.FIELD_DISCOVERY_MODE === 'ACTUAL_FIELD_L1' ? 'ACTUAL_FIELD' : 'SYNTHETIC_ONLY';
+    if (classification === 'ACTUAL_FIELD') {
+      const piiMatch =
+        containsProhibitedPii(parsed.data.organizationName) ??
+        containsProhibitedPii(parsed.data.publicSourceRef);
+      if (piiMatch) {
+        return c.json(
+          {
+            code: 'PII_DETECTED',
+            error: `Prohibited PII (${piiMatch}) is not permitted in ACTUAL_FIELD discovery records.`,
+          },
+          400
+        );
+      }
+    }
 
     await db.run(
       `INSERT INTO leads (
@@ -663,6 +708,21 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       idempotencyReplayed: false,
     };
 
+    const recordClassification =
+      env.FIELD_DISCOVERY_MODE === 'ACTUAL_FIELD_L1' ? 'ACTUAL_FIELD' : 'SYNTHETIC_ONLY';
+    if (recordClassification === 'ACTUAL_FIELD') {
+      const piiMatch = containsProhibitedPii(input.nonIdentifyingNotes);
+      if (piiMatch) {
+        return c.json(
+          {
+            code: 'PII_DETECTED',
+            error: `Prohibited PII (${piiMatch}) detected in nonIdentifyingNotes. Remove personal identifiers before submitting.`,
+          },
+          400
+        );
+      }
+    }
+
     const statements: AsyncBatchStatement[] = [
       {
         sql: `INSERT INTO interviews (
@@ -673,7 +733,7 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
           quantity_spec_error, commercial_impact, top_three_pain, wtp_category, offer_tested,
           objection_category, non_identifying_notes, script_version, review_status,
           source_provenance, data_classification, idempotency_key, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', 'FIELD_ENTRY', 'SYNTHETIC_ONLY', ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', 'FIELD_ENTRY', ?, ?, ?, ?)`,
         params: [
           interviewId,
           input.assignmentId ?? null,
@@ -701,6 +761,7 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
           input.objectionCategory,
           input.nonIdentifyingNotes,
           input.scriptVersion,
+          recordClassification,
           scopedIdemKey,
           nowIso,
           nowIso,
@@ -710,13 +771,14 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
         sql: `INSERT INTO evidence (
           id, source_type, source_id, evidence_type, collection_method, collector_id,
           summary, classification, data_classification, status, created_at, updated_at
-        ) VALUES (?, 'INTERVIEW', ?, 'FIELD_INTERVIEW', ?, ?, ?, 'UNVERIFIED', 'SYNTHETIC_ONLY', 'SUBMITTED', ?, ?)`,
+        ) VALUES (?, 'INTERVIEW', ?, 'FIELD_INTERVIEW', ?, ?, ?, 'UNVERIFIED', ?, 'SUBMITTED', ?, ?)`,
         params: [
           evidenceId,
           interviewId,
           input.method,
           user.id,
           `Interview ${interviewId} (${input.wtpCategory}, pain=${input.topThreePain ? 'yes' : 'no'})`,
+          recordClassification,
           nowIso,
           nowIso,
         ],
@@ -726,12 +788,13 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
           id, event_id, event_type, record_id, record_revision, environment,
           evidence_classification, payload_json, payload_sha256, status,
           attempt_count, max_attempts, occurred_at, created_at, updated_at
-        ) VALUES (?, ?, 'INTERVIEW_SUBMITTED', ?, 1, ?, 'SYNTHETIC_ONLY', ?, ?, 'PENDING', 0, 5, ?, ?, ?)`,
+        ) VALUES (?, ?, 'INTERVIEW_SUBMITTED', ?, 1, ?, ?, ?, ?, 'PENDING', 0, 5, ?, ?, ?)`,
         params: [
           outboxId,
           eventId,
           interviewId,
           runtimeEnv,
+          recordClassification,
           outboxPayloadJson,
           outboxPayloadSha256,
           nowIso,
@@ -895,25 +958,76 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       },
       fieldCaptureSuspended: control ? control.field_capture_suspended !== 0 : true,
       suspendedReason: control?.suspended_reason ?? '',
-      actualMetrics: {
-        independentInterviews: 0,
-        verifiedInterviews: 0,
-        credibleWtpCount: 0,
-        loiCount: 0,
-      },
+      actualMetrics: await (async () => {
+        const actualInt = Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0`
+            )
+          )?.c ?? 0
+        );
+        const actualVer = Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM evidence WHERE data_classification = 'ACTUAL_FIELD' AND status = 'VERIFIED'`
+            )
+          )?.c ?? 0
+        );
+        const actualWtp = Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W3_WOULD_PAY_PILOT', 'W4_PAID_DEPOSIT_OR_LOI', 'W5_PAID')`
+            )
+          )?.c ?? 0
+        );
+        return {
+          independentInterviews: actualInt,
+          verifiedInterviews: actualVer,
+          credibleWtpCount: actualWtp,
+          loiCount: 0,
+        };
+      })(),
       syntheticMetrics: {
-        independentInterviews: interviewsCount,
-        verifiedInterviews: evidenceCount,
+        independentInterviews: Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification != 'ACTUAL_FIELD'`
+            )
+          )?.c ?? 0
+        ),
+        verifiedInterviews: Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM evidence WHERE data_classification != 'ACTUAL_FIELD'`
+            )
+          )?.c ?? 0
+        ),
         credibleWtpCount: 0,
         loiCount: 0,
       },
-      g1Progress: {
-        targetInterviews: 30,
-        targetPainWtp: 10,
-        actualInterviews: 0,
-        actualCredibleWtp: 0,
-        computedEligible: false,
-      },
+      g1Progress: await (async () => {
+        const actualInterviews = Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0`
+            )
+          )?.c ?? 0
+        );
+        const actualCredibleWtp = Number(
+          (
+            await db.first<{ c: number }>(
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W3_WOULD_PAY_PILOT', 'W4_PAID_DEPOSIT_OR_LOI', 'W5_PAID')`
+            )
+          )?.c ?? 0
+        );
+        return {
+          targetInterviews: 30,
+          targetPainWtp: 10,
+          actualInterviews,
+          actualCredibleWtp,
+          computedEligible: actualInterviews >= 30 && actualCredibleWtp >= 10,
+        };
+      })(),
       operations: {
         leadsTotal: leadsCount,
         tasksPending,
@@ -951,6 +1065,39 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     return c.json({ items: gates, gates });
   });
 
+  app.patch('/api/gates/:id', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder human identity required to update gate decision.' }, 403);
+    }
+    const gateId = c.req.param('id');
+    const raw = await c.req.json().catch(() => null);
+    const parsed = patchGateSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid gate decision payload.' }, 400);
+    }
+    const existing = await db.first<{ id: string; gate_code: string }>(
+      `SELECT id, gate_code FROM gate_reviews WHERE id = ? OR gate_code = ? LIMIT 1`,
+      [gateId, gateId]
+    );
+    if (!existing) {
+      return c.json({ code: 'NOT_FOUND', error: 'Gate not found.' }, 404);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `UPDATE gate_reviews
+       SET founder_decision = ?, remaining_blockers = COALESCE(?, remaining_blockers), decided_at = ?, updated_at = ?
+       WHERE id = ?`,
+      [parsed.data.founderDecision, parsed.data.remainingBlockers ?? null, nowIso, nowIso, existing.id]
+    );
+    return c.json({
+      id: existing.id,
+      gateCode: existing.gate_code,
+      founderDecision: parsed.data.founderDecision,
+      decidedAt: nowIso,
+    });
+  });
+
   app.get('/api/approvals', async (c) => {
     const user = c.get('authUser');
     if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
@@ -962,6 +1109,46 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
        ORDER BY decision_code ASC`
     );
     return c.json({ items: approvals, approvals });
+  });
+
+  app.patch('/api/decisions/:id', async (c) => {
+    const user = c.get('authUser');
+    if (user.identityKind !== 'HUMAN_IDENTITY' || user.role !== 'FOUNDER') {
+      return c.json({ code: 'FORBIDDEN', error: 'Founder human identity required to update founder decision.' }, 403);
+    }
+    const decisionId = c.req.param('id');
+    const raw = await c.req.json().catch(() => null);
+    const parsed = patchDecisionSchema.safeParse(raw);
+    if (!parsed.success) {
+      return c.json({ code: 'VALIDATION_ERROR', error: 'Invalid founder decision payload.' }, 400);
+    }
+    const existing = await db.first<{ id: string; decision_code: string }>(
+      `SELECT id, decision_code FROM founder_decisions WHERE id = ? OR decision_code = ? LIMIT 1`,
+      [decisionId, decisionId]
+    );
+    if (!existing) {
+      return c.json({ code: 'NOT_FOUND', error: 'Founder decision not found.' }, 404);
+    }
+    const nowIso = new Date().toISOString();
+    await db.run(
+      `UPDATE founder_decisions
+       SET status = ?, authorization_source = COALESCE(?, authorization_source), scope_summary = COALESCE(?, scope_summary), decided_at = ?, updated_at = ?
+       WHERE id = ?`,
+      [
+        parsed.data.status,
+        parsed.data.authorizationSource ?? null,
+        parsed.data.scopeSummary ?? null,
+        nowIso,
+        nowIso,
+        existing.id,
+      ]
+    );
+    return c.json({
+      id: existing.id,
+      decisionCode: existing.decision_code,
+      status: parsed.data.status,
+      decidedAt: nowIso,
+    });
   });
 
   app.get('/api/events', async (c) => {
