@@ -465,6 +465,145 @@ export function AdminOverviewPage() {
             </div>
           </section>
 
+          <section className="st-admin-card" aria-labelledby="day0-field-kit-heading">
+            <div className="st-admin-card-head">
+              <h2 id="day0-field-kit-heading" className="st-admin-card-title">
+                Bộ Kit Thực Địa Day 0 (Sẵn in A4)
+              </h2>
+              <span className="st-admin-live-tag">OFFLINE_FALLBACK</span>
+            </div>
+            <p
+              style={{
+                margin: '0 0 12px',
+                fontSize: '0.86rem',
+                color: 'var(--md-sys-color-on-surface-variant)',
+              }}
+            >
+              Tài liệu tác chiến G1 (W0..W3, 0 PII, tuân thủ FD-04 / FD-05) để cộng sự tự mở in hoặc tải xuống.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {[
+                {
+                  id: 'kit-cover',
+                  title: '1. Checklist Day 0 & Tờ bìa khóa W0..W3',
+                  subtitle: 'Kịch bản phá băng 20s, test 5 quy cách, cửa thoát 90s, Glossary',
+                  href: '/field-kit/00-day0-checklist-and-cover.md',
+                  filename: '00-day0-checklist-and-cover.md',
+                  viewLabel: 'Xem (.md)',
+                  icon: 'checklist',
+                },
+                {
+                  id: 'kit-seller',
+                  title: '2. Phôi Báo Giá Giả Lập — Vựa Sa Đéc (A4)',
+                  subtitle: 'In & ép plastic mờ cho chủ vựa gạch sửa bút đỏ (SYNTHETIC_ONLY)',
+                  href: '/field-kit/01-mock-quote-seller-a4.html',
+                  filename: '01-mock-quote-seller-a4.html',
+                  viewLabel: 'Xem / In A4',
+                  icon: 'description',
+                },
+                {
+                  id: 'kit-buyer',
+                  title: '3. Bảng So Sánh BOQ Giả Lập — Nhà Thầu (A4)',
+                  subtitle: 'In & ép plastic mờ cho phòng Thu mua / QS (SYNTHETIC_ONLY)',
+                  href: '/field-kit/02-mock-boq-buyer-a4.html',
+                  filename: '02-mock-boq-buyer-a4.html',
+                  viewLabel: 'Xem / In A4',
+                  icon: 'table_chart',
+                },
+                {
+                  id: 'kit-sheet',
+                  title: '4. Phiếu Ghi Thực Địa Trống 100% (2 Mặt A4)',
+                  subtitle: 'In 15 bản (INT-01..10 + 5 dự phòng), mặt 1 Vựa + mặt 2 Nhà thầu',
+                  href: '/field-kit/03-offline-interview-sheet-a4.html',
+                  filename: '03-offline-interview-sheet-a4.html',
+                  viewLabel: 'Xem / In A4',
+                  icon: 'assignment',
+                },
+              ].map((file) => (
+                <div
+                  key={file.id}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    padding: '12px 14px',
+                    borderRadius: 'var(--md-sys-shape-corner-medium, 12px)',
+                    background: 'var(--md-sys-color-surface-container-low)',
+                    border: '1px solid var(--md-sys-color-outline-variant)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', minWidth: 0, flex: '1 1 220px' }}>
+                    <span
+                      className="material-symbols-outlined st-icon-md"
+                      aria-hidden="true"
+                      style={{ color: 'var(--md-sys-color-primary)', marginTop: '2px' }}
+                    >
+                      {file.icon}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--md-sys-color-on-surface)' }}>
+                        {file.title}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+                        {file.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    <a
+                      href={file.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        minHeight: '44px',
+                        padding: '0 16px',
+                        borderRadius: 'var(--md-sys-shape-corner-full, 9999px)',
+                        border: '1px solid var(--md-sys-color-outline)',
+                        background: 'var(--md-sys-color-surface)',
+                        color: 'var(--md-sys-color-primary)',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: '18px' }}>
+                        print
+                      </span>
+                      {file.viewLabel}
+                    </a>
+                    <a
+                      href={file.href}
+                      download={file.filename}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        minHeight: '44px',
+                        padding: '0 16px',
+                        borderRadius: 'var(--md-sys-shape-corner-full, 9999px)',
+                        background: 'var(--md-sys-color-primary-container)',
+                        color: 'var(--md-sys-color-on-primary-container)',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: '18px' }}>
+                        download
+                      </span>
+                      Tải xuống
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <section className="st-admin-heritage-card">
             <div className="st-admin-heritage-head">
               <span className="material-symbols-outlined st-icon-md" aria-hidden="true">verified_user</span>
