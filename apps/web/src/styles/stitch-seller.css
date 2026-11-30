@@ -116,7 +116,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .st-page .st-header-inner {
+    gap: 16px;
+  }
 }
 
 .st-page .st-brand {
@@ -207,7 +213,7 @@
 }
 
 .st-page .st-btn-header {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   height: 40px;
@@ -220,6 +226,12 @@
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .st-page .st-btn-header {
+    display: inline-flex;
+  }
 }
 
 .st-page .st-btn-header:hover {
@@ -1283,8 +1295,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 9999px;
   border: 1px solid var(--st-border-card);
   background-color: var(--st-bg-white);
@@ -1292,6 +1304,7 @@
   font-family: var(--st-font-sans);
   font-size: 13px;
   font-weight: 600;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
