@@ -475,27 +475,48 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       }
     }
 
-    await db.run(
-      `INSERT INTO leads (
-        id, lead_code, organization_name, organization_type, business_side,
-        public_source_ref, geographic_area, product_segment, assigned_staff_id,
-        duplicate_key, data_classification
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        leadCode,
-        parsed.data.organizationName,
-        parsed.data.organizationType,
-        parsed.data.businessSide,
-        parsed.data.publicSourceRef,
-        parsed.data.geographicArea,
-        parsed.data.productSegment,
-        assignedStaffId,
-        dupKey,
-        classification,
-      ]
-    );
-    return c.json({ id, leadCode, assignedStaffId }, 201);
+    const assignmentId = makeId('asg');
+    const dueDate = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    const nowIso = new Date().toISOString();
+
+    await db.batch([
+      {
+        sql: `INSERT INTO leads (
+          id, lead_code, organization_name, organization_type, business_side,
+          public_source_ref, geographic_area, product_segment, assigned_staff_id,
+          duplicate_key, data_classification
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        params: [
+          id,
+          leadCode,
+          parsed.data.organizationName,
+          parsed.data.organizationType,
+          parsed.data.businessSide,
+          parsed.data.publicSourceRef,
+          parsed.data.geographicArea,
+          parsed.data.productSegment,
+          assignedStaffId,
+          dupKey,
+          classification,
+        ],
+      },
+      {
+        sql: `INSERT INTO assignments (
+          id, lead_id, staff_id, assigned_by, due_date, status, notes, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, 'ASSIGNED', ?, ?, ?)`,
+        params: [
+          assignmentId,
+          id,
+          assignedStaffId,
+          user.id,
+          dueDate,
+          `Auto-assigned ${leadCode} (${classification})`,
+          nowIso,
+          nowIso,
+        ],
+      },
+    ]);
+    return c.json({ id, leadCode, assignedStaffId, assignmentId }, 201);
   });
 
   // Assignments (row-isolated for FIELD_AGENT)
@@ -991,14 +1012,14 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
         const actualVer = Number(
           (
             await db.first<{ c: number }>(
-              `SELECT COUNT(*) AS c FROM evidence WHERE data_classification = 'ACTUAL_FIELD' AND status = 'VERIFIED'`
+              `SELECT COUNT(*) AS c FROM evidence WHERE data_classification = 'ACTUAL_FIELD' AND classification = 'VERIFIED'`
             )
           )?.c ?? 0
         );
         const actualWtp = Number(
           (
             await db.first<{ c: number }>(
-              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W3_WOULD_PAY_PILOT', 'W4_PAID_DEPOSIT_OR_LOI', 'W5_PAID')`
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W2', 'W3')`
             )
           )?.c ?? 0
         );
@@ -1038,7 +1059,7 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
         const actualCredibleWtp = Number(
           (
             await db.first<{ c: number }>(
-              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W3_WOULD_PAY_PILOT', 'W4_PAID_DEPOSIT_OR_LOI', 'W5_PAID')`
+              `SELECT COUNT(*) AS c FROM interviews WHERE data_classification = 'ACTUAL_FIELD' AND completed = 1 AND is_follow_up = 0 AND top_three_pain = 1 AND wtp_category IN ('W2', 'W3')`
             )
           )?.c ?? 0
         );
