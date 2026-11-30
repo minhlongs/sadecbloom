@@ -502,15 +502,16 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       },
       {
         sql: `INSERT INTO assignments (
-          id, lead_id, staff_id, assigned_by, due_date, status, notes, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, 'ASSIGNED', ?, ?, ?)`,
+          id, lead_id, staff_id, assigned_by, objective, priority, deadline, status, data_classification, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, 'HIGH', ?, 'ASSIGNED', ?, ?, ?)`,
         params: [
           assignmentId,
           id,
           assignedStaffId,
           user.id,
+          `Phỏng vấn thực địa G1 - ${leadCode}`,
           dueDate,
-          `Auto-assigned ${leadCode} (${classification})`,
+          classification,
           nowIso,
           nowIso,
         ],
