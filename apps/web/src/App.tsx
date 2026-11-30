@@ -547,11 +547,25 @@ function ProtectedShell({ user, onLogin, onLogout, windowClass, children }: Prot
   );
 }
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [pathname, hash]);
+  return null;
+}
+
   const isFieldOnly = user?.role === 'FIELD_AGENT';
 
   return (
     <AdaptiveProvider>
       <BrowserRouter>
+      <ScrollToTop />
       <Suspense fallback={<main className="md3-content" data-ax-ready="false" aria-busy="true">Đang tải phân hệ…</main>}>
       <Routes>
         {/* Public Marketing Full-Stack OS Routes (Unauthenticated) */}
