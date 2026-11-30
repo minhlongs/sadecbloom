@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation } from 'react-router-dom';
 import { apiFetch, setCsrfToken } from './lib/api.js';
 import { clearUserOfflineData } from './lib/offline-queue.js';
@@ -547,6 +547,80 @@ function ProtectedShell({ user, onLogin, onLogout, windowClass, children }: Prot
   );
 }
 
+class RouteErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error): { hasError: boolean; message: string } {
+    return { hasError: true, message: error?.message || 'Lỗi tải giao diện.' };
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo): void {
+    const msg = error?.message ?? '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('ChunkLoadError');
+    if (isChunkError && typeof window !== 'undefined') {
+      const key = 'sadecbloom_chunk_reload_once';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        if (typeof caches !== 'undefined') {
+          void caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => {
+            window.location.reload();
+          });
+          return;
+        }
+        window.location.reload();
+      }
+    }
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      return (
+        <main className="md3-content" role="alert" style={{ padding: '24px', maxWidth: '560px', margin: '48px auto' }}>
+          <div className="md3-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h1 style={{ margin: 0, fontSize: '1.15rem' }}>Không tải được phân hệ này</h1>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--md-sys-color-on-surface-variant)' }}>
+              {this.state.message}
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    sessionStorage.removeItem('sadecbloom_chunk_reload_once');
+                    window.location.reload();
+                  }
+                }}
+                style={{
+                  minHeight: '44px',
+                  padding: '0 20px',
+                  borderRadius: 'var(--md-sys-shape-corner-full, 9999px)',
+                  border: 'none',
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Tải lại trang
+              </button>
+            </div>
+          </div>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -566,6 +640,7 @@ function ScrollToTop() {
     <AdaptiveProvider>
       <BrowserRouter>
       <ScrollToTop />
+      <RouteErrorBoundary>
       <Suspense fallback={<main className="md3-content" data-ax-ready="false" aria-busy="true">Đang tải phân hệ…</main>}>
       <Routes>
         {/* Public Marketing Full-Stack OS Routes (Unauthenticated) */}
@@ -683,6 +758,7 @@ function ScrollToTop() {
         />
       </Routes>
       </Suspense>
+      </RouteErrorBoundary>
       </BrowserRouter>
     </AdaptiveProvider>
   );
