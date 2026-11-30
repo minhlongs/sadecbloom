@@ -142,10 +142,19 @@ describe('SC02-A Full E2E-01..E2E-30 & 15 Security Threat Matrix', () => {
   it('E2E-06 & E2E-07 & E2E-15: Evidence reviewer accepts submission; duplicate retry creates 1 mutation & does not inflate G1', async () => {
     const dupRetry = await api('POST', '/api/interviews', agent1Token, {
       leadId: 'lead_syn_01',
+      assignmentId: 'asg_syn_01',
       interviewDate: '2026-11-29',
       method: 'IN_PERSON',
       durationMinutes: 28,
+      completed: true,
+      isFollowUp: false,
       respondentRoleCategory: 'Chủ vựa sỉ',
+      quotesLast7d: '18',
+      typicalSkusPerQuote: '15',
+      topThreePain: true,
+      wtpCategory: 'W2',
+      offerTested: 'A1',
+      nonIdentifyingNotes: 'Mất nhiều thời gian cộng tay báo giá Zalo.',
       idempotencyKey: 'idem_int_001',
     });
     expect(dupRetry.status).toBe(201);

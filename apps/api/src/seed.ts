@@ -8,8 +8,12 @@ import { seedRevOpsData } from './revops-seed.js';
 import { seedSellerData } from './seller-seed.js';
 
 export function seedDatabase(db: LocalSqliteDb): void {
-  if (process.env.SADECBLOOM_ENV === 'production' || process.env.NODE_ENV === 'production') {
-    throw new Error('Refusing to seed local synthetic credentials in production environment.');
+  if (
+    process.env.SADECBLOOM_ENV === 'production' ||
+    process.env.SADECBLOOM_ENV === 'private_pilot' ||
+    process.env.NODE_ENV === 'production'
+  ) {
+    throw new Error('Refusing to seed local synthetic credentials in production or private_pilot environment.');
   }
   const founderPass = hashPassword(process.env.SEED_FOUNDER_PASSWORD ?? 'Founder@2026!');
   const leadPass = hashPassword(process.env.SEED_LEAD_PASSWORD ?? 'FieldLead@2026!');

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { isPublicShowcaseOrigin } from './PublicLayout.js';
 import '../../styles/stitch-seller.css';
 
 const NAV_ITEMS = [
@@ -56,6 +57,7 @@ const CORE_CAPABILITIES = [
 
 export function StitchSellerPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isShowcase = isPublicShowcaseOrigin();
 
   useEffect(() => {
     document.title = 'Giải pháp cho Chủ vựa hoa kiểng Sa Đéc | SaDecBloom';
@@ -99,11 +101,13 @@ export function StitchSellerPage() {
             <Link to="/dang-ky-thu-nghiem?type=SELLER_PILOT" className="st-btn-header">
               Đăng ký thử nghiệm
             </Link>
-            <Link to="/login" className="st-btn-user" aria-label="Đăng nhập nội bộ">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                person
-              </span>
-            </Link>
+            {!isShowcase && (
+              <Link to="/login" className="st-btn-user" aria-label="Đăng nhập nội bộ">
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  person
+                </span>
+              </Link>
+            )}
             <button
               type="button"
               className="st-mobile-menu-btn"
@@ -144,9 +148,11 @@ export function StitchSellerPage() {
         >
           Đăng ký thử nghiệm
         </Link>
-        <Link to="/login" className="st-mobile-link" onClick={() => setMenuOpen(false)}>
-          Đăng nhập nội bộ
-        </Link>
+        {!isShowcase && (
+          <Link to="/login" className="st-mobile-link" onClick={() => setMenuOpen(false)}>
+            Đăng nhập nội bộ
+          </Link>
+        )}
       </nav>
 
       <div className="st-header-spacer" aria-hidden="true" />

@@ -1,4 +1,13 @@
 import { sanitizeForEngineeringTask } from './index.js';
+import {
+  buildVietnameseUnicodePdf,
+  extractPdfUnicodeText,
+  getPdfPageCount,
+  normalizeVietnameseText,
+  type UnicodePdfLine,
+} from './pdf-vietnamese-font.js';
+
+export { extractPdfUnicodeText, getPdfPageCount, normalizeVietnameseText };
 
 export type TradingUnit = 'cap' | 'chau' | 'cay' | 'bau' | 'gio' | 'thung';
 
@@ -530,81 +539,59 @@ export interface QuoteSnapshotForPdf {
   beneficiaryLabel: string;
 }
 
-function toPdfAsciiSafe(input: string): string {
-  // Normalize Vietnamese to ASCII-safe representation for Type1 Helvetica in minimal PDF 1.4
-  // while keeping exact numbers and structure verifiable bit-for-bit.
-  return input
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[()\\]/g, (m) => `\\${m}`);
-}
-
 export function formatVnd(amount: number): string {
-  return `${amount.toLocaleString('vi-VN')} VND`;
+  const safeInt = Math.trunc(amount);
+  const sign = safeInt < 0 ? '-' : '';
+  const digits = String(Math.abs(safeInt)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${sign}${digits} VNĐ`;
 }
 
 export function generateQuotePdfBytes(snapshot: QuoteSnapshotForPdf): Uint8Array {
-  const linesText: string[] = [
-    `SADECBLOOM - BAO GIA SI HOA KIENG (SYNTHETIC)`,
-    `Nha vuon: ${snapshot.businessName} (${snapshot.area})`,
-    `Ma bao gia: ${snapshot.quoteCode} | Phien ban: v${snapshot.version}`,
-    `Ngay phat hanh: ${snapshot.issuedAt} | Het han: ${snapshot.expiresAt}`,
-    `------------------------------------------------------------`,
+  const quoteCode = normalizeVietnameseText(snapshot.quoteCode);
+  const businessName = normalizeVietnameseText(snapshot.businessName);
+  const area = normalizeVietnameseText(snapshot.area);
+  const issuedAt = normalizeVietnameseText(snapshot.issuedAt);
+  const expiresAt = normalizeVietnameseText(snapshot.expiresAt);
+  const beneficiaryMode = normalizeVietnameseText(snapshot.beneficiaryMode);
+  const beneficiaryLabel = normalizeVietnameseText(snapshot.beneficiaryLabel);
+
+  const lines: UnicodePdfLine[] = [
+    { text: 'SADECBLOOM — BÁO GIÁ SỈ HOA KIỂNG', fontSize: 14 },
+    { text: `Nhà vườn: ${businessName} (${area})` },
+    { text: `Mã báo giá: ${quoteCode} | Phiên bản bất biến: v${snapshot.version}` },
+    { text: `Ngày phát hành: ${issuedAt} | Hiệu lực đến: ${expiresAt}` },
+    { text: '------------------------------------------------------------' },
   ];
 
   snapshot.lines.forEach((l, idx) => {
-    linesText.push(
-      `${idx + 1}. ${l.productName} | ${l.quantity} ${TRADING_UNIT_LABELS[l.tradingUnit]} x ${formatVnd(l.unitPriceVnd)} = ${formatVnd(l.lineSubtotalVnd)}`,
-    );
+    const productName = normalizeVietnameseText(l.productName);
+    const unitLabel = TRADING_UNIT_LABELS[l.tradingUnit];
+    lines.push({
+      text: `${idx + 1}. ${productName} | ${l.quantity} ${unitLabel} × ${formatVnd(l.unitPriceVnd)} = ${formatVnd(l.lineSubtotalVnd)}`,
+    });
   });
 
-  linesText.push(`------------------------------------------------------------`);
-  linesText.push(`Tam tinh tien hang: ${formatVnd(snapshot.goodsSubtotalVnd)}`);
+  lines.push({ text: '------------------------------------------------------------' });
+  lines.push({ text: `Tạm tính tiền hàng: ${formatVnd(snapshot.goodsSubtotalVnd)}` });
   if (snapshot.discountAmountVnd > 0) {
-    linesText.push(`Chiet khau: -${formatVnd(snapshot.discountAmountVnd)}`);
+    lines.push({ text: `Chiết khấu: -${formatVnd(snapshot.discountAmountVnd)}` });
   }
-  linesText.push(
-    `Phi van chuyen: ${snapshot.shippingFeeVnd === null ? 'Chua xac dinh' : formatVnd(snapshot.shippingFeeVnd)}`,
-  );
-  linesText.push(`TONG CONG: ${formatVnd(snapshot.grandTotalVnd)}`);
-  linesText.push(`VietQR: ${snapshot.beneficiaryMode} - ${snapshot.beneficiaryLabel}`);
+  lines.push({
+    text: `Phí vận chuyển: ${snapshot.shippingFeeVnd === null ? 'Chưa xác định' : formatVnd(snapshot.shippingFeeVnd)}`,
+  });
+  lines.push({ text: `TỔNG CỘNG: ${formatVnd(snapshot.grandTotalVnd)}`, fontSize: 12 });
+  lines.push({
+    text: `VietQR (${beneficiaryMode}): ${beneficiaryLabel} — Lưu ý: Bản xem trước tổng hợp, không có giá trị thanh toán thương mại.`,
+  });
 
-  const streamOps = [
-    'BT',
-    '/F1 11 Tf',
-    '48 760 Td',
-    '16 TL',
-    ...linesText.map((line, i) => `${i === 0 ? '' : 'T* '}(${toPdfAsciiSafe(line)}) Tj`),
-    'ET',
-  ].join('\n');
-
-  const encoder = new TextEncoder();
-  const utf8ByteLength = (text: string): number => encoder.encode(text).length;
-
-  const objects: string[] = [
-    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj',
-    `4 0 obj << /Length ${utf8ByteLength(streamOps)} >> stream\n${streamOps}\nendstream endobj`,
-    '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-  ];
-
-  let pdf = '%PDF-1.4\n';
-  const offsets: number[] = [0];
-  for (const obj of objects) {
-    offsets.push(utf8ByteLength(pdf));
-    pdf += `${obj}\n`;
-  }
-  const xrefOffset = utf8ByteLength(pdf);
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i <= objects.length; i += 1) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  }
-  pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
-
-  return encoder.encode(pdf);
+  return buildVietnameseUnicodePdf({
+    title: `Báo giá sỉ hoa kiểng ${quoteCode} (v${snapshot.version})`,
+    author: businessName,
+    subject: `Bản chụp bất biến báo giá ${quoteCode} — ${area}`,
+    continuationHeader: `SADECBLOOM — BÁO GIÁ SỈ HOA KIỂNG · ${quoteCode} (v${snapshot.version})`,
+    footerPrefix: `Bản chụp bất biến ${quoteCode} v${snapshot.version} · Phát hành ${issuedAt}`,
+    lines,
+  });
 }
 
 /**

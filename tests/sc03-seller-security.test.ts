@@ -5,6 +5,7 @@ import path from 'node:path';
 import { LocalSqliteDb, applyMigrations } from '../apps/api/src/db.js';
 import { seedDatabase } from '../apps/api/src/seed.js';
 import { createApp } from '../apps/api/src/app.js';
+import { extractPdfUnicodeText } from '../packages/shared/src/seller.js';
 
 describe('SC03 Security & Integration Test Matrix (S01–S25)', () => {
   let tmpDir: string;
@@ -159,8 +160,10 @@ describe('SC03 Security & Integration Test Matrix (S01–S25)', () => {
     const pdfRes = await app.request(`/api/public/q/${t1ShareToken}/pdf`);
     expect(pdfRes.status).toBe(200);
     expect(pdfRes.headers.get('content-type')).toContain('application/pdf');
-    const pdfText = Buffer.from(await pdfRes.arrayBuffer()).toString('utf8');
-    expect(pdfText).toContain('102.000.000 VND');
+    const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
+    const pdfText = extractPdfUnicodeText(pdfBytes);
+    expect(pdfText).toContain('102.000.000 VNĐ');
+    expect(pdfText).toContain('Cúc Mâm Xôi');
   });
 
   it('S08: Issued snapshot mutation rejected (409)', async () => {

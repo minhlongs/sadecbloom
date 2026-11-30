@@ -43,7 +43,7 @@ No speculative visual iteration or independent redesign is permitted.
 
 ## CSS Source of Truth Hierarchy
 
-1. `apps/web/src/styles/tokens.css` — Canonical Light (`:root` aligned to Stitch `#F9F8F4` / `#FFFFFF` / `#EAE7DF` / `#1B4D32` / `#141A16`, `Playfair Display` + `Plus Jakarta Sans` + `Inter`) and explicit Dark (`[data-theme='dark']`) tokens.
+1. `apps/web/src/styles/tokens.css` — Canonical Light (`:root` aligned to Stitch `#F9F8F4` / `#FFFFFF` / `#EAE7DF` / `#1B4D32` / `#141A16`, sans-first `Google Sans Flex`) and explicit Dark (`[data-theme='dark']`) tokens.
 2. `apps/web/src/styles/stitch-seller.css` — Scoped `.st-page` public website stylesheet implementing Stitch Botanical Editorial across all public routes.
 3. `apps/web/src/styles/md3-theme.css` — Application shell stylesheet for Auth, Founder Admin, Marketing OS, RevOps, and Field PWA consuming `tokens.css`.
 

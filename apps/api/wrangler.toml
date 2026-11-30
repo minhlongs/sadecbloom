@@ -1,10 +1,18 @@
-# Local Cloudflare Workers / D1 binding reference (NO remote provisioning)
-name = "sadecbloom-admin-api-local"
-main = "src/app.ts"
+# Cloudflare Workers / D1 binding configuration for Private Field Pilot (SC06.1 SYNTHETIC_ONLY)
+name = "sadecbloom-field-pilot"
+main = "src/worker.ts"
 compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+preview_urls = false
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "sadecbloom-admin-local"
-database_id = "local-only-not-provisioned"
+database_name = "sadecbloom-field-pilot-db"
+database_id = "3c5f75a1-f6db-4243-8017-7fb572a25b70"
 migrations_dir = "../../db/migrations"

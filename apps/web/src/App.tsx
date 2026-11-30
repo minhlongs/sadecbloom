@@ -6,6 +6,7 @@ import { MdThemeToggle } from './design-system/primitives.js';
 import { AdaptiveProvider } from './design-system/adaptive.js';
 import { type SessionUser } from './pages/LoginPage.js';
 import { HomePage } from './pages/public/HomePage.js';
+import { isPublicShowcaseOrigin } from './pages/public/PublicLayout.js';
 
 const LoginPage = lazy(() =>
   import('./pages/LoginPage.js').then((m) => ({ default: m.LoginPage }))
@@ -205,10 +206,12 @@ const FIELD_BOTTOM_TABS: NavItem[] = [
 ];
 
 export function App() {
+  const isPublicShowcase = isPublicShowcaseOrigin();
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isPublicShowcase);
 
   useEffect(() => {
+    if (isPublicShowcase) return;
     void (async () => {
       const res = await apiFetch<{ user: SessionUser; csrfToken: string }>('/api/auth/me');
       if (res.ok && res.data) {
@@ -217,11 +220,19 @@ export function App() {
       }
       setLoading(false);
     })();
-  }, []);
+  }, [isPublicShowcase]);
 
   const handleLogout = async (): Promise<void> => {
     if (user) {
       await clearUserOfflineData(user.id).catch(() => undefined);
+    }
+    const isFieldPilotOrigin =
+      typeof window !== 'undefined' && window.location.hostname.includes('sadecbloom-field-pilot');
+    if (isFieldPilotOrigin) {
+      setCsrfToken('');
+      setUser(null);
+      window.location.assign('/cdn-cgi/access/logout');
+      return;
     }
     await apiFetch('/api/auth/logout', { method: 'POST' });
     setCsrfToken('');
@@ -558,18 +569,38 @@ function ProtectedShell({ user, onLogin, onLogout, windowClass, children }: Prot
         <Route path="/dieu-khoan" element={<TermsPage />} />
         <Route
           path="/login"
-          element={user ? <Navigate to={isFieldOnly ? '/field/today' : '/admin/overview'} replace /> : <LoginPage onLogin={setUser} />}
+          element={
+            isPublicShowcase ? (
+              <Navigate to="/" replace />
+            ) : user ? (
+              <Navigate to={isFieldOnly ? '/field/today' : '/admin/overview'} replace />
+            ) : (
+              <LoginPage onLogin={setUser} />
+            )
+          }
         />
 
         {/* SC03 Seller Product OS (LANE 1: Local Synthetic MVP) */}
-        <Route path="/seller/*" element={<SellerApp />} />
-        <Route path="/q/:token" element={<PublicQuotePage />} />
-        <Route path="/buyer/compare" element={<BuyerComparePage />} />
+        <Route
+          path="/seller/*"
+          element={isPublicShowcase ? <Navigate to="/" replace /> : <SellerApp />}
+        />
+        <Route
+          path="/q/:token"
+          element={isPublicShowcase ? <Navigate to="/" replace /> : <PublicQuotePage />}
+        />
+        <Route
+          path="/buyer/compare"
+          element={isPublicShowcase ? <Navigate to="/" replace /> : <BuyerComparePage />}
+        />
 
         {/* Protected Admin & Field Routes */}
         <Route
           path="/*"
           element={
+            isPublicShowcase ? (
+              <Navigate to="/" replace />
+            ) : (
             <ProtectedShell
               user={user}
               onLogin={setUser}
@@ -633,6 +664,7 @@ function ProtectedShell({ user, onLogin, onLogout, windowClass, children }: Prot
               <Route path="*" element={<Navigate to={isFieldOnly ? '/field/today' : '/admin/overview'} replace />} />
               </Routes>
             </ProtectedShell>
+            )
           }
         />
       </Routes>

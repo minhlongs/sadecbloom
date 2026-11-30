@@ -49,7 +49,7 @@ async function runSellerJourney(
   await expect(page.getByRole('status')).toBeVisible();
 
   await page.getByRole('button', { name: 'Lưu bản nháp & Kiểm tra tổng tiền' }).click();
-  await expect(page.getByText('Tổng cộng: 102.000.000 đ')).toBeVisible();
+  await expect(page.getByText('Tổng cộng: 102.000.000 đ').first()).toBeVisible();
 
   // E12, E13: Explicit Seller Approval -> Immutable Issued Snapshot
   await page.getByRole('button', { name: 'Chủ vựa Duyệt & Phát hành' }).click();

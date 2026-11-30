@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [minhlongs/dugong]
+    branches: [main, minhlongs/dugong]
 
 permissions:
   contents: read
@@ -28,6 +28,9 @@ jobs:
 
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
 
       - name: Build production bundles
         run: pnpm run build

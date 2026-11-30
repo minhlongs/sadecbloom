@@ -1,3 +1,57 @@
+function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeJson(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalizeJson(v)}`).join(',')}}`;
+}
+
+function computeIdempotencyPayloadHash(payload: unknown): string {
+  return crypto.createHash('sha256').update(canonicalizeJson(payload)).digest('hex');
+}
+
+function buildScopedIdempotencyKey(userId: string, method: string, routePath: string, rawKey: string): string {
+  return `${userId}:${method.toUpperCase()}:${routePath}:${rawKey}`;
+}
+
+interface StoredIdempotencyPayload {
+  __idempotencyMeta?: { requestSha256?: string };
+  body?: Record<string, unknown>;
+}
+
+function encodeIdempotencyResponse(body: Record<string, unknown>, requestSha256: string): string {
+  return JSON.stringify({
+    __idempotencyMeta: { requestSha256 },
+    body,
+  });
+}
+
+function decodeIdempotencyResponse(
+  rawJson: string,
+  requestSha256: string
+): { match: true; body: Record<string, unknown> } | { match: false } {
+  const parsed = JSON.parse(rawJson) as StoredIdempotencyPayload;
+  if (parsed && typeof parsed === 'object' && parsed.__idempotencyMeta?.requestSha256) {
+    if (parsed.__idempotencyMeta.requestSha256 !== requestSha256) {
+      return { match: false };
+    }
+    return { match: true, body: parsed.body ?? {} };
+  }
+  return { match: true, body: parsed as Record<string, unknown> };
+}
+
+const ALLOWED_SYSTEM_SETTING_KEYS = new Set<string>([
+  'orca_dispatch_paused',
+  'orca_max_daily_tasks',
+  'field_capture_suspended',
+  'pilot_banner_message',
+]);
+
 import { Hono, type Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import crypto from 'node:crypto';
@@ -23,6 +77,12 @@ import {
 } from './orca-bridge.js';
 import { registerRevOpsRoutes } from './revops-routes.js';
 import { registerSellerRoutes } from './seller-routes.js';
+import { verifyCfAccessJwt, resolveAccessUser, type CfAccessConfig } from './cf-access.js';
+import {
+  enqueueOutboxEvent,
+  getFieldCaptureControl,
+  registerOrcaOutboxRoutes,
+} from './orca-outbox.js';
 import {
   LoginSchema,
   CreateStaffSchema,
@@ -62,6 +122,10 @@ type AppEnv = {
 export interface CreateAppOptions {
   db: LocalSqliteDb;
   gitSha?: string;
+  env?: string;
+  cfAccess?: CfAccessConfig;
+  orcaServiceToken?: string;
+  allowLocalLoginInPilot?: boolean;
   orcaCallbackSecret?: string;
   orcaCallbackSecretPrevious?: string;
   handoffDir?: string;
@@ -71,6 +135,7 @@ export interface CreateAppOptions {
 
 export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   const { db } = opts;
+  const getRuntimeEnv = (): string => opts.env ?? process.env.SADECBLOOM_ENV ?? 'local_synthetic';
   const gitSha = opts.gitSha ?? process.env.GIT_SHA ?? '095113768993d196775e112bd4480cfcdf1d5852';
   const orcaCallbackSecret = opts.orcaCallbackSecret ?? process.env.ORCA_CALLBACK_SECRET ?? '';
   const orcaCallbackSecretPrevious =
@@ -84,6 +149,26 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   const dummyHash = hashPassword('dummy-enumeration-guard-password', dummySalt).hash;
 
   const app = new Hono<AppEnv>();
+
+  // Private pilot route lockdown middleware
+  app.use('/api/*', async (c, next) => {
+    if (getRuntimeEnv() === 'private_pilot') {
+      const reqPath = c.req.path;
+      if (reqPath.startsWith('/api/seller/')) {
+        return c.json(
+          { code: 'PRIVATE_PILOT_LOCKED', error: 'Seller routes are locked in private_pilot mode.' },
+          403
+        );
+      }
+      if (reqPath.startsWith('/api/public/') && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
+        return c.json(
+          { code: 'PRIVATE_PILOT_LOCKED', error: 'Public state-changing routes are locked in private_pilot mode.' },
+          403
+        );
+      }
+    }
+    return next();
+  });
 
   // Security headers middleware
   app.use('*', async (c, next) => {
@@ -141,6 +226,15 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
 
   // --- Auth Routes ---
   app.post('/api/auth/login', async (c) => {
+    if (getRuntimeEnv() === 'private_pilot' && !opts.allowLocalLoginInPilot) {
+      return c.json(
+        {
+          code: 'PRIVATE_PILOT_LOCKED',
+          error: 'Synthetic password login is disabled in private_pilot mode. Authenticate via Cloudflare Access.',
+        },
+        403
+      );
+    }
     const body = await c.req.json().catch(() => null);
     const parsed = LoginSchema.safeParse(body);
     if (!parsed.success) {
@@ -237,6 +331,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     setCookie(c, 'sb_session', rawToken, {
       httpOnly: true,
       sameSite: 'Lax',
+      secure: getRuntimeEnv() === 'private_pilot' || getRuntimeEnv() === 'production',
       path: '/',
       maxAge: 12 * 60 * 60,
     });
@@ -435,10 +530,54 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       reqPath === '/api/auth/login' ||
       reqPath === '/api/auth/logout' ||
       reqPath === '/api/orca/callback' ||
+      reqPath === '/api/orca/outbox/claim' ||
+      reqPath.startsWith('/api/agent/v1/') ||
       reqPath.startsWith('/api/public/') ||
       reqPath.startsWith('/api/seller/')
     ) {
       return next();
+    }
+
+    const cfAccessHeader = c.req.header('cf-access-jwt-assertion');
+    const isPrivatePilot = getRuntimeEnv() === 'private_pilot';
+    if (cfAccessHeader || (isPrivatePilot && !opts.allowLocalLoginInPilot)) {
+      const cfConfig: CfAccessConfig = opts.cfAccess ?? {
+        teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN,
+        audience: process.env.CF_ACCESS_AUD,
+      };
+      const verified = await verifyCfAccessJwt(cfAccessHeader, cfConfig);
+      if (!verified.ok) {
+        return c.json({ code: verified.code, error: verified.error }, verified.status);
+      }
+      const resolved = resolveAccessUser(db, verified.claims.email ?? '');
+      if (!resolved.ok) {
+        return c.json({ code: resolved.code, error: resolved.error }, resolved.status);
+      }
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
+        const origin = c.req.header('origin');
+        if (origin) {
+          const expectedOrigin = new URL(c.req.url).origin;
+          if (origin !== expectedOrigin) {
+            return c.json({ code: 'CSRF_ORIGIN_MISMATCH', error: 'Cross-origin state-changing request rejected.' }, 403);
+          }
+        }
+        const mediaType = (c.req.header('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+        const hasCustomHeader = Boolean(c.req.header('x-csrf-token') || c.req.header('x-requested-with'));
+        if (mediaType !== 'application/json' && !hasCustomHeader) {
+          return c.json({ code: 'CSRF_HEADER_REQUIRED', error: 'JSON Content-Type or CSRF header required.' }, 403);
+        }
+      }
+      c.set('user', {
+        id: resolved.user.id,
+        username: resolved.user.username,
+        displayName: resolved.user.displayName,
+        role: resolved.user.role,
+        status: resolved.user.status,
+        csrfToken: 'cf-access-stateless',
+        sessionId: `cf_${resolved.user.id}`,
+      });
+      await next();
+      return;
     }
 
     const cookieToken = getCookie(c, 'sb_session');
@@ -932,6 +1071,17 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   app.post('/api/interviews', async (c) => {
     const denied = requireRoles(c, ['FOUNDER', 'FIELD_LEAD', 'FIELD_AGENT']);
     if (denied) return denied;
+    const captureControl = getFieldCaptureControl(db);
+    if (captureControl.fieldCaptureSuspended) {
+      return c.json(
+        {
+          code: 'FIELD_CAPTURE_SUSPENDED',
+          error: 'Thu thập phỏng vấn thực địa đang tạm dừng bởi Founder.',
+          reason: captureControl.suspendedReason,
+        },
+        503
+      );
+    }
     const user = c.get('user');
     const parsed = CreateInterviewSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
@@ -939,14 +1089,28 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     }
     const d = parsed.data;
 
-    // Idempotency check
-    if (d.idempotencyKey) {
+    // Idempotency check (scoped per user + method + path with payload SHA-256 verification)
+    const scopedIdempotencyKey = d.idempotencyKey
+      ? buildScopedIdempotencyKey(user.id, 'POST', '/api/interviews', d.idempotencyKey)
+      : null;
+    const requestPayloadHash = scopedIdempotencyKey ? computeIdempotencyPayloadHash(d) : null;
+    if (scopedIdempotencyKey && requestPayloadHash) {
       const cached = db.get<{ response_status: number; response_body_json: string }>(
         'SELECT response_status, response_body_json FROM idempotency_keys WHERE key = ?',
-        [d.idempotencyKey]
+        [scopedIdempotencyKey]
       );
       if (cached) {
-        return c.json(JSON.parse(cached.response_body_json), cached.response_status as 200 | 201);
+        const decoded = decodeIdempotencyResponse(cached.response_body_json, requestPayloadHash);
+        if (!decoded.match) {
+          return c.json(
+            {
+              error: 'Khóa idempotency đã được sử dụng với dữ liệu khác.',
+              code: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+            },
+            409
+          );
+        }
+        return c.json(decoded.body as Record<string, unknown>, cached.response_status as 200 | 201);
       }
     }
 
@@ -1009,7 +1173,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
           d.nonIdentifyingNotes,
           d.scriptVersion,
           lead.data_classification,
-          d.idempotencyKey ?? null,
+          scopedIdempotencyKey,
         ]
       );
 
@@ -1043,11 +1207,11 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
         }
       }
 
-      if (d.idempotencyKey) {
+      if (scopedIdempotencyKey && requestPayloadHash) {
         db.run(
           `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json)
            VALUES (?, ?, '/api/interviews', 201, ?)`,
-          [d.idempotencyKey, user.id, JSON.stringify(responseBody)]
+          [scopedIdempotencyKey, user.id, encodeIdempotencyResponse(responseBody, requestPayloadHash)]
         );
       }
 
@@ -1068,6 +1232,28 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
         body: `${user.displayName} đã nộp phỏng vấn cho ${lead.organization_name}.`,
         entityType: 'INTERVIEW',
         entityId: id,
+      });
+
+      enqueueOutboxEvent(db, {
+        eventId: `evt_${id}_v1`,
+        eventType: 'FIELD_INTERVIEW_SUBMITTED',
+        recordId: id,
+        recordRevision: 1,
+        environment: getRuntimeEnv(),
+        evidenceClassification: lead.data_classification,
+        payload: {
+          interviewId: id,
+          evidenceId,
+          leadId: d.leadId,
+          method: d.method,
+          durationMinutes: d.durationMinutes,
+          completed: d.completed,
+          isFollowUp: d.isFollowUp,
+          topThreePain: d.topThreePain,
+          wtpCategory: d.wtpCategory,
+          offerTested: d.offerTested,
+          reviewStatus: 'SUBMITTED',
+        },
       });
     });
 
@@ -1259,13 +1445,27 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
     if (!parsed.success) return c.json({ error: 'Dữ liệu chi phí không hợp lệ.' }, 400);
     const d = parsed.data;
 
-    if (d.idempotencyKey) {
+    const scopedIdempotencyKey = d.idempotencyKey
+      ? buildScopedIdempotencyKey(user.id, 'POST', '/api/expenses', d.idempotencyKey)
+      : null;
+    const requestPayloadHash = scopedIdempotencyKey ? computeIdempotencyPayloadHash(d) : null;
+    if (scopedIdempotencyKey && requestPayloadHash) {
       const cached = db.get<{ response_status: number; response_body_json: string }>(
         'SELECT response_status, response_body_json FROM idempotency_keys WHERE key = ?',
-        [d.idempotencyKey]
+        [scopedIdempotencyKey]
       );
       if (cached) {
-        return c.json(JSON.parse(cached.response_body_json), cached.response_status as 200 | 201);
+        const decoded = decodeIdempotencyResponse(cached.response_body_json, requestPayloadHash);
+        if (!decoded.match) {
+          return c.json(
+            {
+              error: 'Khóa idempotency đã được sử dụng với dữ liệu khác.',
+              code: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+            },
+            409
+          );
+        }
+        return c.json(decoded.body as Record<string, unknown>, cached.response_status as 200 | 201);
       }
     }
 
@@ -1275,13 +1475,13 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
       db.run(
         `INSERT INTO expenses (id, staff_id, assignment_id, tranche_code, category, submitted_vnd, reason, idempotency_key)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [id, user.id, d.assignmentId ?? null, d.trancheCode, d.category, d.submittedVnd, d.reason, d.idempotencyKey ?? null]
+        [id, user.id, d.assignmentId ?? null, d.trancheCode, d.category, d.submittedVnd, d.reason, scopedIdempotencyKey]
       );
-      if (d.idempotencyKey) {
+      if (scopedIdempotencyKey && requestPayloadHash) {
         db.run(
           `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json)
            VALUES (?, ?, '/api/expenses', 201, ?)`,
-          [d.idempotencyKey, user.id, JSON.stringify(body)]
+          [scopedIdempotencyKey, user.id, encodeIdempotencyResponse(body, requestPayloadHash)]
         );
       }
       recordOperationalEvent(db, {
@@ -1749,14 +1949,31 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
   app.patch('/api/settings/:key', async (c) => {
     const denied = requireRoles(c, ['FOUNDER']);
     if (denied) return denied;
+    const user = c.get('user');
     const key = c.req.param('key');
+    if (!ALLOWED_SYSTEM_SETTING_KEYS.has(key)) {
+      return c.json({ error: 'Khóa cài đặt không hợp lệ.', code: 'INVALID_SETTING_KEY' }, 400);
+    }
     const body = (await c.req.json().catch(() => null)) as { value?: string } | null;
     if (typeof body?.value !== 'string') return c.json({ error: 'Thiếu value.' }, 400);
+    const previous = db.get<{ value: string }>('SELECT value FROM system_settings WHERE key = ?', [key]);
     db.run(
       `INSERT INTO system_settings (key, value, updated_by) VALUES (?, ?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-      [key, body.value, c.get('user').id]
+      [key, body.value, user.id]
     );
+    recordAudit(db, {
+      actorId: user.id,
+      actorRole: user.role,
+      action: 'SETTING_UPDATED',
+      resourceType: 'SYSTEM_SETTING',
+      resourceId: key,
+      outcome: 'SUCCESS',
+      metadata: {
+        previousValue: previous?.value ?? null,
+        newValue: body.value,
+      },
+    });
     return c.json({ key, value: body.value });
   });
 
@@ -1778,6 +1995,23 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
 
   // Offer C — Buyer Internal Quote Comparison Tool (SYNTHETIC_ONLY)
   registerBuyerCompareRoutes(app as unknown as Hono<{ Variables: Record<string, unknown> }>, db);
+
+  // SC06 — Orca Outbox, Agent Evidence API, and Field Pilot Kill Switch
+  const resolvedCfAccess = opts.cfAccess ?? (
+    process.env.CF_ACCESS_TEAM_DOMAIN || process.env.CF_ACCESS_AUD
+      ? {
+          teamDomain: process.env.CF_ACCESS_TEAM_DOMAIN,
+          audience: process.env.CF_ACCESS_AUD,
+        }
+      : undefined
+  );
+  registerOrcaOutboxRoutes(app as unknown as Hono<{ Variables: Record<string, unknown> }>, {
+    db,
+    orcaServiceToken: opts.orcaServiceToken,
+    orcaCallbackSecret,
+    orcaCallbackSecretPrevious,
+    cfAccess: resolvedCfAccess,
+  });
 
   return app;
 }

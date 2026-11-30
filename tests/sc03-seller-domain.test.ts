@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateDeterministicQuote,
   DeterministicSyntheticAdapter,
+  extractPdfUnicodeText,
+  formatVnd,
+  generateQuotePdfBytes,
+  getPdfPageCount,
+  type QuoteSnapshotForPdf,
 } from '../packages/shared/src/seller.js';
 
 const adapter = new DeterministicSyntheticAdapter();
@@ -360,5 +365,120 @@ describe('SC03 Domain Test Matrix — 30 Representative Floriculture Cases (D01�
     });
     expect(res.valid).toBe(false);
     expect(res.canApprove).toBe(false);
+  });
+});
+
+describe('Vietnamese Unicode PDF Generator (Type0/CIDFontType2 + /ToUnicode)', () => {
+  const baseSnapshot: QuoteSnapshotForPdf = {
+    quoteCode: 'BG-2026-0001',
+    businessName: 'Vựa Hoa Kiểng Ba Đạt',
+    area: 'Làng Hoa Sa Đéc, Đồng Tháp',
+    issuedAt: '2026-11-29T10:00:00+07:00',
+    expiresAt: '2026-12-06T10:00:00+07:00',
+    version: 2,
+    lines: [
+      {
+        productName: 'Cúc mâm xôi vàng loại 1 (đường kính 80cm)',
+        quantity: 600,
+        tradingUnit: 'cap',
+        unitPriceVnd: 170000,
+        lineSubtotalVnd: 102000000,
+      },
+      {
+        productName: 'Hoa giấy ngũ sắc ghép gốc Mỹ — Đỏ/Đậm',
+        quantity: 50,
+        tradingUnit: 'chau',
+        unitPriceVnd: 250000,
+        lineSubtotalVnd: 12500000,
+      },
+    ],
+    goodsSubtotalVnd: 114500000,
+    discountAmountVnd: 4500000,
+    shippingFeeVnd: 2000000,
+    grandTotalVnd: 112000000,
+    beneficiaryMode: 'SYNTHETIC_PREVIEW',
+    beneficiaryLabel: 'Chủ vựa Ba Đạt (Không thanh toán thực)',
+  };
+
+  it('produces valid PDF 1.4 with Type0/CIDFontType2 + /ToUnicode and preserves Vietnamese diacritics', () => {
+    const pdfBytes = generateQuotePdfBytes(baseSnapshot);
+    const rawPdf = new TextDecoder('latin1').decode(pdfBytes);
+
+    expect(rawPdf.startsWith('%PDF-1.4\n')).toBe(true);
+    expect(rawPdf).toContain('/Subtype /Type0');
+    expect(rawPdf).toContain('/Subtype /CIDFontType2');
+    expect(rawPdf).toContain('/ToUnicode 6 0 R');
+    expect(rawPdf.trimEnd().endsWith('%%EOF')).toBe(true);
+
+    const extracted = extractPdfUnicodeText(pdfBytes);
+    expect(extracted).toContain('BÁO GIÁ SỈ HOA KIỂNG');
+    expect(extracted).toContain('Cúc mâm xôi');
+    expect(extracted).toContain('Đồng Tháp');
+    expect(extracted).toContain('VNĐ');
+    expect(extracted).toContain('đường kính');
+    expect(extracted).toContain('Đỏ/Đậm');
+    expect(extracted).toContain('Vựa Hoa Kiểng Ba Đạt');
+    expect(extracted).toContain('102.000.000 VNĐ');
+    expect(extracted).toContain('112.000.000 VNĐ');
+    expect(extracted).toContain('Phiên bản bất biến: v2');
+    expect(extracted).toContain('BG-2026-0001');
+    expect(extracted).toContain('không có giá trị thanh toán thương mại');
+  });
+
+  it('produces byte-for-byte identical PDF for NFC and NFD Vietnamese inputs', () => {
+    const nfcSnapshot: QuoteSnapshotForPdf = {
+      ...baseSnapshot,
+      businessName: baseSnapshot.businessName.normalize('NFC'),
+      area: baseSnapshot.area.normalize('NFC'),
+      lines: baseSnapshot.lines.map((l) => ({
+        ...l,
+        productName: l.productName.normalize('NFC'),
+      })),
+    };
+    const nfdSnapshot: QuoteSnapshotForPdf = {
+      ...baseSnapshot,
+      businessName: baseSnapshot.businessName.normalize('NFD'),
+      area: baseSnapshot.area.normalize('NFD'),
+      lines: baseSnapshot.lines.map((l) => ({
+        ...l,
+        productName: l.productName.normalize('NFD'),
+      })),
+    };
+
+    const nfcPdf = generateQuotePdfBytes(nfcSnapshot);
+    const nfdPdf = generateQuotePdfBytes(nfdSnapshot);
+    expect(Buffer.from(nfcPdf).equals(Buffer.from(nfdPdf))).toBe(true);
+  });
+
+  it('paginates long quotations (35 line items) across multiple A4 pages with intact totals', () => {
+    const longLines = Array.from({ length: 35 }, (_, idx) => ({
+      productName: `Cúc mâm xôi Đồng Tháp lô số ${idx + 1} — chậu đại tán tròn đều đặc biệt giao sỉ`,
+      quantity: 10 + idx,
+      tradingUnit: 'cap' as const,
+      unitPriceVnd: 150000,
+      lineSubtotalVnd: (10 + idx) * 150000,
+    }));
+    const goodsSubtotalVnd = longLines.reduce((sum, l) => sum + l.lineSubtotalVnd, 0);
+
+    const pdfBytes = generateQuotePdfBytes({
+      ...baseSnapshot,
+      quoteCode: 'BG-2026-LONG',
+      lines: longLines,
+      goodsSubtotalVnd,
+      discountAmountVnd: 0,
+      shippingFeeVnd: null,
+      grandTotalVnd: goodsSubtotalVnd,
+    });
+
+    const pageCount = getPdfPageCount(pdfBytes);
+    expect(pageCount).toBeGreaterThan(1);
+
+    const extracted = extractPdfUnicodeText(pdfBytes);
+    expect(extracted).toContain('lô số 1');
+    expect(extracted).toContain('lô số 35');
+    expect(extracted).toContain(`Trang 1/${pageCount}`);
+    expect(extracted).toContain(`Trang ${pageCount}/${pageCount}`);
+    expect(extracted).toContain(`TỔNG CỘNG: ${formatVnd(goodsSubtotalVnd)}`);
+    expect(extracted).toContain('Phí vận chuyển: Chưa xác định');
   });
 });

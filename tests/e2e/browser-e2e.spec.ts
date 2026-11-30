@@ -9,6 +9,8 @@ test.describe('Track E — Real Browser E2E (Desktop & Mobile Viewports)', () =>
     await expect(page.getByRole('heading', { name: /SaDecBloom/i })).toBeVisible();
 
     // Login as Founder
+    await page.locator('input[autocomplete="username"]').fill('founder');
+    await page.locator('input[autocomplete="current-password"]').fill('Founder@2026!');
     await page.getByRole('button', { name: /Đăng nhập nội bộ/i }).click();
     await expect(
       page.getByRole('heading', { name: /Bàn làm việc Founder & Trung tâm Kiểm soát/i })
