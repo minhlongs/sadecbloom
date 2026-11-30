@@ -848,6 +848,15 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
       },
     ];
 
+    if (input.assignmentId) {
+      statements.push({
+        sql: `UPDATE assignments
+              SET status = 'SUBMITTED', submitted_at = ?, updated_at = ?
+              WHERE id = ? AND lead_id = ?`,
+        params: [nowIso, nowIso, input.assignmentId, input.leadId],
+      });
+    }
+
     if (scopedIdemKey) {
       statements.push({
         sql: `INSERT INTO idempotency_keys (key, user_id, endpoint, response_status, response_body_json, request_sha256, created_at)
