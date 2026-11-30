@@ -849,11 +849,29 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     ];
 
     if (input.assignmentId) {
+      const assignmentRow = await db.first<{ id: string; staff_id: string; status: string }>(
+        `SELECT id, staff_id, status FROM assignments WHERE id = ? AND lead_id = ? LIMIT 1`,
+        [input.assignmentId, input.leadId]
+      );
+      if (!assignmentRow) {
+        return c.json({ code: 'NOT_FOUND', error: 'Assignment not found for this lead.' }, 404);
+      }
+      if (user.role === 'FIELD_AGENT' && assignmentRow.staff_id !== user.id) {
+        return c.json({ code: 'FORBIDDEN', error: 'Cannot submit another collector assignment.' }, 403);
+      }
       statements.push({
-        sql: `UPDATE assignments
-              SET status = 'SUBMITTED', submitted_at = ?, updated_at = ?
-              WHERE id = ? AND lead_id = ?`,
-        params: [nowIso, nowIso, input.assignmentId, input.leadId],
+        sql:
+          user.role === 'FIELD_AGENT'
+            ? `UPDATE assignments
+               SET status = 'SUBMITTED', submitted_at = ?, updated_at = ?
+               WHERE id = ? AND lead_id = ? AND staff_id = ? AND status NOT IN ('APPROVED', 'REJECTED', 'CANCELLED')`
+            : `UPDATE assignments
+               SET status = 'SUBMITTED', submitted_at = ?, updated_at = ?
+               WHERE id = ? AND lead_id = ? AND status NOT IN ('APPROVED', 'REJECTED', 'CANCELLED')`,
+        params:
+          user.role === 'FIELD_AGENT'
+            ? [nowIso, nowIso, input.assignmentId, input.leadId, user.id]
+            : [nowIso, nowIso, input.assignmentId, input.leadId],
       });
     }
 
