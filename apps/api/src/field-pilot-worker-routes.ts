@@ -1244,6 +1244,17 @@ export function createFieldPilotWorkerApp(env: WorkerEnv): Hono<{ Variables: Wor
     return c.json({
       mode: 'SYNTHETIC_ONLY',
       authorization: 'HOLD',
+      dataClassification: 'SYNTHETIC_ONLY',
+      tenantsCount: 0,
+      syntheticQuotesIssued: 0,
+      extractionJobs: 0,
+      extractionFailures: 0,
+      avgExtractionLatencyMs: 0,
+      actualGateImpact: {
+        g1Actual: 0,
+        g2Actual: 0,
+        g3ActualSent: 0,
+      },
       sellers: [],
       quotes: [],
       metrics: {

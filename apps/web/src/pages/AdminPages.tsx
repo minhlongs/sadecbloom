@@ -318,27 +318,27 @@ export function AdminOverviewPage() {
                     Chỉ số mô phỏng cục bộ · Không lộ dữ liệu riêng từng vựa · Tác động cổng G1/G2/G3 thực tế = 0
                   </p>
                 </div>
-                <span className="md3-chip">{sellerOps.dataClassification}</span>
+                <span className="md3-chip">{sellerOps.dataClassification ?? 'SYNTHETIC_ONLY'}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px' }}>
                 <div className="st-admin-mini-stat">
                   <span>Tenant mẫu</span>
-                  <strong className="tabular-nums">{sellerOps.tenantsCount}</strong>
+                  <strong className="tabular-nums">{sellerOps.tenantsCount ?? 0}</strong>
                 </div>
                 <div className="st-admin-mini-stat">
                   <span>Báo giá mẫu đã phát hành</span>
-                  <strong className="tabular-nums">{sellerOps.syntheticQuotesIssued}</strong>
+                  <strong className="tabular-nums">{sellerOps.syntheticQuotesIssued ?? 0}</strong>
                 </div>
                 <div className="st-admin-mini-stat">
                   <span>Lượt trích xuất (lỗi)</span>
                   <strong className="tabular-nums">
-                    {sellerOps.extractionJobs} ({sellerOps.extractionFailures})
+                    {sellerOps.extractionJobs ?? 0} ({sellerOps.extractionFailures ?? 0})
                   </strong>
                 </div>
                 <div className="st-admin-mini-stat">
                   <span>Độ trễ TB / Tác động G3</span>
                   <strong className="tabular-nums">
-                    {sellerOps.avgExtractionLatencyMs}ms · G3={sellerOps.actualGateImpact.g3ActualSent}
+                    {sellerOps.avgExtractionLatencyMs ?? 0}ms · G3={sellerOps.actualGateImpact?.g3ActualSent ?? 0}
                   </strong>
                 </div>
               </div>
